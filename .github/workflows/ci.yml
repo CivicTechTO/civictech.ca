@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository (with submodules)
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           submodules: recursive
 
@@ -40,7 +40,7 @@ jobs:
         run: bundle exec jekyll build
 
       - name: Upload built site artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: site
           path: _site/
@@ -56,7 +56,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Download built site artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: site
           path: _site/
@@ -199,7 +199,7 @@ jobs:
           EOF
 
       - name: Upload Pa11y report artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: pa11y-report
           path: /tmp/pa11y_report.md
@@ -207,7 +207,7 @@ jobs:
 
       - name: Post or update PR comment
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == false
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           REPORT_BODY_FILE: /tmp/pa11y_report.md
         with:
