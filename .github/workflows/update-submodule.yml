@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout parent repository with submodules
-        uses: actions/checkout@v3
+        uses: actions/checkout@v5
         with:
           submodules: true
           fetch-depth: 0
@@ -25,7 +25,7 @@ jobs:
           git submodule update --remote archives
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v5
+        uses: peter-evans/create-pull-request@v8
         with:
           commit-message: "Auto-update archives submodule to latest master"
           title: "Auto-update archives submodule"
