@@ -84,4 +84,4 @@ The `jekyll_picture_tag` plugin processes images from `archives/images/` and wri
 
 ## Ruby Version
 
-The project requires Ruby 3.2.2 (specified in `.ruby-version`). Use `rbenv` or `rvm` to manage this.
+The project requires Ruby 3.4 (specified in `.ruby-version`). Use `rbenv` or `rvm` to manage this.
