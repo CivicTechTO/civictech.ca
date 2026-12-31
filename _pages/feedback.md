@@ -75,7 +75,6 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   margin: 0;
 }
 #meetup:focus {
-  outline: none;
   border-color: var(--pico-primary);
 }
 
@@ -214,7 +213,6 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   transition: border-color 0.2s ease;
 }
 .fb-followup textarea:focus {
-  outline: none;
   border-color: var(--pico-primary);
 }
 
@@ -320,7 +318,6 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
 }
 .fb-expander-body textarea:focus,
 .fb-expander-body input[type="text"]:focus {
-  outline: none;
   border-color: var(--pico-primary);
 }
 .fb-expander-body select {
@@ -340,8 +337,18 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   margin: 0;
 }
 .fb-expander-body select:focus {
-  outline: none;
   border-color: var(--pico-primary);
+}
+#meetup:focus-visible,
+.fb-followup textarea:focus-visible,
+.fb-expander-body textarea:focus-visible,
+.fb-expander-body input[type="text"]:focus-visible,
+.fb-expander-body select:focus-visible {
+  outline: 2px solid var(--pico-primary);
+  outline-offset: 2px;
+}
+.fb-followup textarea:focus-visible {
+  outline-offset: -2px;
 }
 .fb-expander-body fieldset {
   border: none;
