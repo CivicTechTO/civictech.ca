@@ -241,14 +241,14 @@ section titles in `_index.md`), `data/`, `assets/` (icons, logo,
 Hugo can't write a file at a path containing a space, so it can't put
 redirect stubs at the old Jekyll URLs. Instead, `_partials/legacy-urls.html`
 derives an old→new map from the file names. Jekyll used the name minus
-trailing dots. At archive pin `5248d3b`, the map has 895 entries. It is
+trailing dots. At archive pin `5248d3b`, the map has 896 entries. It is
 published two ways:
 
 - **`404.html`** carries the map and forwards with `location.replace`. That
   works on GitHub Pages, but only for browsers: crawlers see a 404. The page
   is 76 KB, 25 KB gzipped. The current Jekyll site has no `404.html` at all.
 - **`_redirects`** is Netlify / Cloudflare Pages format: the CSV rows plus
-  the legacy map as real 301s, 1,935 rules at that pin. GitHub Pages ignores it.
+  the legacy map as real 301s, 1,936 rules at that pin. GitHub Pages ignores it.
   Cloudflare Pages caps static redirects at 2,000, so it is close to that
   limit.
 
@@ -257,12 +257,10 @@ published two ways:
 At archive pin `5248d3b`, all 1,040 entries from the live `redirects.json`
 have redirect stubs. After mapping the destinations to their Hugo paths,
 only the four duplicate meetup corrections described above differ.
-Of 1,713 live sitemap paths, 1,711 resolve directly or through forwarding.
-Two known exceptions need consideration at cutover:
-
-- `/projects/Weather%20Report%20Card/` is excluded by the invalid-date
-  workaround below. Its project content has no Hugo destination yet.
-- `/tags/topic/example/` is the empty example page discussed above.
+Of 1,713 live sitemap paths, 1,712 resolve directly or through forwarding.
+`/projects/Weather%20Report%20Card/` forwards to `/projects/weather-report-card/`
+via the same map as other renamed projects. The one remaining exception is
+`/tags/topic/example/`, the empty example page discussed above.
 
 ## Differences from the Jekyll output
 
@@ -332,7 +330,7 @@ says whether a fresh instance of the problem would be caught.
 | ID | Problem in the archives | Workaround | Archive change that removes it | New cases |
 | --- | --- | --- | --- | --- |
 | `unpublished-flag` | `_meetups/390.md` has `published: false`, which Hugo parses as a date | excluded by name (`hugo.toml`) | use `draft: true` | build fails |
-| `invalid-date` | `_projects/Weather Report Card.md` has `date: 2027-02-29` | excluded by name (`hugo.toml`, two mounts) | fix the date | build fails |
+| `invalid-date` | `_projects/Weather Report Card.md` has `date: 2027-02-29` | excluded from the content mount in `hugo.toml`. `content/_content.gotmpl` checks the undated copy in `content/projects/` against the archive | correct or remove the date, then delete the exclusion, copy and check | build fails |
 | `mislabeled-images` | `hacknight_528–530.png` are WebP, `549/551/552.png` are AVIF | re-typed by magic bytes (`_partials/event-image.html`) | correct the extensions and `image:` values | `.png`: handled; other extensions: build fails |
 | `jekyll-thumb-path` | `_projects/Tabs Toronto.md` `image:` is a Jekyll picture-tag derivative path | source image found by name (`_partials/project-image.html`) | name the source image | handled |
 | `org-logo-extension` | ThoughtWorks and School of Public Policy and Governance name `.jpg` logos that are `.png` | matched by base name (`_partials/og-image.html`) | correct the filenames | handled |

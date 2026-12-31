@@ -32,8 +32,8 @@ git submodule update --init --recursive
 ### Collections and URLs
 
 Mounted in `hugo.toml`, with permalinks from each file's name (Hugo lowercases and hyphenates them):
-- `archives/_meetups/` → `/events/` (`390.md` and `Weather Report Card.md` are excluded; see below)
-- `archives/_projects/` → `/projects/`
+- `archives/_meetups/` → `/events/` (`390.md` is excluded)
+- `archives/_projects/` → `/projects/` (`Weather Report Card.md` uses an undated copy in `content/projects/` until its invalid date is fixed)
 - `archives/_people/` → `/people/`
 - `archives/_organizations/` → `/organizations/`
 - `archives/_venues/` → `/venues/`

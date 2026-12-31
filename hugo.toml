@@ -121,9 +121,9 @@ target = "content/people"
 [[module.mounts]]
 source = "archives/_projects"
 target = "content/projects"
-# ARCHIVE-COMPAT(invalid-date): `date: 2027-02-29` doesn't exist and is
-# fatal in Hugo, so this project isn't built. Remove once the date is fixed.
-# A new invalid date fails the build.
+# ARCHIVE-COMPAT(invalid-date): Hugo rejects 2027-02-29. Use the undated
+# copy in content/projects/ until the archive corrects or drops the date.
+# Keep the raw asset below for social links.
 files = ["! Weather Report Card.md"]
 [[module.mounts]]
 source = "archives/_venues"
@@ -159,8 +159,6 @@ target = "assets/sources/people"
 [[module.mounts]]
 source = "archives/_projects"
 target = "assets/sources/projects"
-# ARCHIVE-COMPAT(invalid-date): see the content mount above.
-files = ["! Weather Report Card.md"]
 [[module.mounts]]
 source = "archives/_organizations"
 target = "assets/sources/organizations"

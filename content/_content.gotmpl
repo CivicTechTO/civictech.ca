@@ -1,3 +1,12 @@
+{{- /* ARCHIVE-COMPAT(invalid-date): the local project must differ from the
+  archive only by the invalid date. Remove this check with the local copy
+  and the content mount exclusion when the archive fixes the date. */ -}}
+{{- $source := os.ReadFile "archives/_projects/Weather Report Card.md" }}
+{{- $undated := replaceRE "(?m)^date: 2027-02-29\r?\n" "" $source }}
+{{- if or (eq $source $undated) (ne $undated (os.ReadFile "content/projects/Weather Report Card.md")) }}
+  {{- errorf "Weather Report Card changed in the archives: update or retire the undated copy in content/projects/" }}
+{{- end }}
+
 {{- /* One redirect page per row of assets/redirects.csv, the way
   jekyll-redirect-from writes them. */ -}}
 {{- $rows := resources.Get "redirects.csv" | transform.Unmarshal }}
