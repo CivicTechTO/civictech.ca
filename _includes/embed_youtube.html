@@ -2,12 +2,12 @@
 Usage:
   {% include embed_youtube.html youtubeID="Yw6u6YkTgQ4" title="Descriptive title of the video" %}
 Replace "Yw6u6YkTgQ4" with the ID of the YouTube video you want to embed.
-The `title` parameter is required for accessibility (WCAG 2.4.1, 4.1.2) and
-should describe the specific video being embedded.
+Pass a descriptive `title` for each video. Older archive entries omit this
+parameter, so look up their titles by video ID before using the page title.
 This embed uses the privacy-enhanced "youtube-nocookie.com" URL.
 {%- endcomment -%}
 
-{%- assign embed_title = include.title | default: "Embedded YouTube video" -%}
+{%- assign embed_title = include.title | default: site.data.youtube_titles[include.youtubeID] | default: page.title | default: "Embedded YouTube video" -%}
 
 <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; max-width: 100%;">
   <iframe
