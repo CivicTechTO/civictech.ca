@@ -75,7 +75,7 @@ Site-wide data is in `_data/`:
 
 The `jekyll_picture_tag` plugin processes images from `archives/images/` and writes generated thumbnails to `_site/assets/thumbs/` (inside the build output). This requires `libvips` and `imagemagick` to be installed locally. The thumbnails are not committed to git — they are regenerated at build time.
 
-`jekyll_picture_tag` only generates a derivative when its output file is absent in the Jekyll destination (`_site/assets/thumbs`), which Jekyll preserves across builds via `keep_files`. CI caches that directory (`actions/cache`, keyed on `archives/images/**`) so unchanged builds regenerate nothing. Generated filenames embed an MD5 of the source image, so a changed source regenerates correctly; `make clean` forces a full local rebuild.
+`jekyll_picture_tag` only generates a derivative when its output file is absent in the Jekyll destination (`_site/assets/thumbs`), which Jekyll preserves across builds via `keep_files`. Both `pages.yml` and `ci.yml` cache that directory (`actions/cache`, keyed on `archives/images/**` plus `_data/picture.yml`), so unchanged builds regenerate nothing; PR builds restore the cache saved by the latest `main` deploy. Generated filenames embed an MD5 of the source image, so a changed source regenerates correctly; `make clean` forces a full local rebuild.
 
 ## CI/CD
 

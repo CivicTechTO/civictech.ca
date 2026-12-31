@@ -36,6 +36,16 @@ jobs:
       - name: Validate meetup image references
         run: make validate
 
+      # Same key as pages.yml, so PR builds restore the derivatives cached by
+      # the last main deploy instead of regenerating every thumbnail.
+      - name: Cache generated image derivatives
+        uses: actions/cache@v6
+        with:
+          path: _site/assets/thumbs
+          key: jpt-thumbs-${{ hashFiles('archives/images/**', '_data/picture.yml') }}
+          restore-keys: |
+            jpt-thumbs-
+
       - name: Build Jekyll site
         run: bundle exec jekyll build
 
