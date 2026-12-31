@@ -223,22 +223,34 @@ def forwarding_map():
     return json.loads(match.group(1)) if match else {}
 
 
+def published_front_matter(record):
+    """An archive record's front matter, or "" if it's missing or a draft."""
+    if not record.is_file():
+        return ""
+    front_matter = record.read_text(encoding="utf-8").split("\n---", 1)[0] + "\n"
+    draft = re.search(r"^draft:\s*[\"']?true\b", front_matter, re.MULTILINE | re.IGNORECASE)
+    return "" if draft else front_matter
+
+
 def check_people(moved):
     # The template skips names it can't resolve, so a lookup bug drops the
-    # link without a build error (it did for "OptOutRights.org").
+    # link without a build error (it did for "OptOutRights.org"). Hugo leaves
+    # drafts out, so a draft person has no page and a draft organization no link.
     def url(section, name):
         old = f"/{section}/{name.rstrip('.')}/"
         return moved.get(old, old)
 
     archives = ROOT / "archives"
     for source in sorted((archives / "_people").glob("*.md")):
-        field = re.search(r"^organization:.*\n(?:[ \t-].*\n)*", source.read_text(encoding="utf-8"), re.MULTILINE)
+        field = re.search(r"^organization:.*\n(?:[ \t-].*\n)*", published_front_matter(source), re.MULTILINE)
         for name in re.findall(r"\[\[(.+?)\]\]", field.group() if field else ""):
-            if not (archives / "_organizations" / f"{name}.md").is_file():
+            if not published_front_matter(archives / "_organizations" / f"{name}.md"):
                 continue
             person, org = url("people", source.stem), url("organizations", name)
-            html = (PUBLIC / unquote(person).strip("/") / "index.html").read_text(encoding="utf-8")
-            if f'href="{org}"' not in html:
+            page = PUBLIC / unquote(person).strip("/") / "index.html"
+            if not is_file(page):
+                fail("people", f"{person}: page not built")
+            elif f'href="{org}"' not in page.read_text(encoding="utf-8"):
                 fail("people", f"{person}: no link to {org}")
 
 
