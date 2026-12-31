@@ -347,6 +347,9 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   outline: 2px solid var(--pico-primary);
   outline-offset: 2px;
 }
+.fb-followup textarea:focus-visible {
+  outline-offset: -2px;
+}
 .fb-expander-body fieldset {
   border: none;
   padding: 0;
