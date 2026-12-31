@@ -1,5 +1,4 @@
-{{- /* Absolute URL for a project's `image:`, or "". Projects normally give
-  an external URL.
+{{- /* Same-origin path for a local project image, or the external URL as given.
 
   ARCHIVE-COMPAT(jekyll-thumb-path): _projects/Tabs Toronto.md points at a
   jekyll_picture_tag derivative ("/assets/thumbs/events/hacknight_341-690-
@@ -14,11 +13,11 @@
   {{- else if $thumb }}
     {{- with resources.Match (printf "images/events/%s.*" (index (index $thumb 0) 1)) }}
       {{- with partialCached "event-image.html" (path.Base (index . 0).Name) (index . 0).Name }}
-        {{- $url = (.Resize "690x webp").Permalink }}
+        {{- $url = (.Resize "690x webp").RelPermalink }}
       {{- end }}
     {{- end }}
   {{- else }}
-    {{- $url = . | absURL }}
+    {{- $url = . | relURL }}
   {{- end }}
 {{- end }}
 {{- return $url }}

@@ -20,7 +20,7 @@
     {{- range . }}
       <article class="card">
         {{- with partial "project-image.html" .Params.image }}
-            <img class="ogimage listed" src="{{ . }}" width="1200" height="628" alt="">
+            <img class="ogimage listed" src="{{ . }}" width="1200" height="628" alt="" loading="lazy">
         {{- end }}
         <div class="card-body">
           {{ partial "project-card-body.html" (dict "page" . "namespaces" (slice "status" "contributors" "format")) }}
@@ -50,7 +50,7 @@
       <article class="card card-row">
         <div class="row-content">
           {{- with partial "project-image.html" .Params.image }}
-            <img class="ogimage listed" src="{{ . }}" width="1200" height="628" alt="">
+            <img class="ogimage listed" src="{{ . }}" width="1200" height="628" alt="" loading="lazy">
           {{- end }}
           <div>
             {{ partial "project-card-body.html" (dict "page" . "namespaces" $group.namespaces) }}

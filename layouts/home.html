@@ -84,7 +84,7 @@
       <article class="card card-row">
       <div>
           {{- with partial "project-image.html" .Params.image }}
-          <img class="ogimage" src="{{ . }}" alt="">
+          <img class="ogimage" src="{{ . }}" alt="" loading="lazy">
           {{- end }}
           </div>
         <div class="row-content">

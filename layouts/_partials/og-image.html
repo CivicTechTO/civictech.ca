@@ -7,7 +7,7 @@
   {{- if eq $.Section "events" }}
     {{- with partialCached "event-image.html" . . }}{{ $url = (.Resize (cond (eq .MediaType.SubType "png") "800x png" "800x jpg")).Permalink }}{{ end }}
   {{- else if eq $.Section "projects" }}
-    {{- with partial "project-image.html" . }}{{ $url = . }}{{ end }}
+    {{- with partial "project-image.html" . }}{{ $url = . | absURL }}{{ end }}
   {{- else if eq $.Section "organizations" }}
     {{- /* ARCHIVE-COMPAT(org-logo-extension): two organizations name a .jpg
       logo that exists only as .png (ThoughtWorks, School of Public Policy and
