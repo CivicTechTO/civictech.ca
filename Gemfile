@@ -5,6 +5,9 @@ gem "jekyll", "~> 4.4.1"
 
 gem "minima", "~> 2.5"
 
+# Liquid 4 loads bigdecimal, which Ruby no longer includes by default.
+gem "bigdecimal"
+
 group :jekyll_plugins do
   gem "jekyll-redirect-from", "~> 0.17"
   gem "jekyll-sitemap"

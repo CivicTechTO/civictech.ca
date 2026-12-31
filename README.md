@@ -14,7 +14,7 @@ This site is built with Jekyll, which requires Ruby. Follow these steps to get s
 
 1. **Install Ruby**
 
-   **This project requires Ruby 3.2.2** (specified in `.ruby-version`).
+   **This project requires Ruby 3.4** (specified in `.ruby-version`).
 
    We strongly recommend installing Ruby using a Ruby version manager like [RBENV](https://rbenv.org).
 
@@ -22,7 +22,7 @@ This site is built with Jekyll, which requires Ruby. Follow these steps to get s
 
    ```bash
    ruby -v
-   # Should show: ruby 3.2.2
+   # Should show: ruby 3.4.x
    ```
 
 2. **Clone the Repository**
@@ -30,6 +30,9 @@ This site is built with Jekyll, which requires Ruby. Follow these steps to get s
    ```bash
    git clone https://github.com/CivicTechTO/civictech.ca.git
    cd civictech.ca
+
+   # Initialize archives submodule
+   git submodule update --init --recursive
    ```
 
 2. **Install Dependencies**
@@ -49,6 +52,12 @@ This site is built with Jekyll, which requires Ruby. Follow these steps to get s
 
    ```sh
    brew install vips imagemagick
+   ```
+
+   On **Ubuntu or Debian**:
+
+   ```sh
+   sudo apt install libvips-dev libvips-tools imagemagick
    ```
 
    > [!TIP]
@@ -80,7 +89,17 @@ This site is built with Jekyll, which requires Ruby. Follow these steps to get s
 ### Common Issues
 
 **Ruby Version Management**
-If you encounter Ruby version conflicts, use a Ruby version manager like [RVM](https://rvm.io/rvm/install) or rbenv. Check `.ruby-version` for the required version.
+If you encounter Ruby version conflicts, use a Ruby version manager like [RVM](https://rvm.io/rvm/install) or [rbenv](https://github.com/rbenv/rbenv). Check `.ruby-version` for the required version.
+
+```sh
+# Example: Using rbenv
+git clone https://github.com/rbenv/rbenv.git ~/.rbenv
+git clone https://github.com/rbenv/ruby-build.git ~/.rbenv/plugins/ruby-build
+~/.rbenv/bin/rbenv init
+
+# Then open a new terminal:
+rbenv install 3.4.13
+```
 
 **Bundle Install Errors**
 Ensure your Ruby environment matches the `Gemfile` requirements. Older gem versions may not be compatible with newer Ruby versions.
