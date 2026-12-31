@@ -40,7 +40,7 @@ redirect_from: /get-in-touch/
 {% for speaker in featured_speakers limit:9 %}
 
 <hgroup>
-<a href="{{speaker.url}}"><h4>{{ speaker.title }}</h4></a>
+<a href="{{speaker.url}}"><h3>{{ speaker.title }}</h3></a>
 <p>
 {% if speaker.organization %}
 {% assign organization_list = "" | split: "" %}
@@ -70,7 +70,7 @@ Unassociated
 
 <div>
 <hgroup>
-<h4>{{ sponsor.title }}</h4>
+<h3>{{ sponsor.title }}</h3>
 {% if sponsor.social.website %}
 <p>
 {% if sponsor.image %}

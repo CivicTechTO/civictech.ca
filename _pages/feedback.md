@@ -238,7 +238,7 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   border-left: 3px solid var(--pico-primary);
   border-radius: var(--pico-border-radius);
 }
-.fb-conditional h3 {
+.fb-conditional h2 {
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--pico-color);
@@ -473,7 +473,7 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   <!-- Conditional: new attendee questions -->
   <section id="new-attendee-section" class="fb-conditional" aria-labelledby="new-attendee-heading">
     <div class="fb-conditional-inner">
-      <h3 id="new-attendee-heading">As a first-timerâ€¦</h3>
+      <h2 id="new-attendee-heading">As a first-timerâ€¦</h2>
 
       <fieldset>
         <legend>Did you feel welcome tonight?</legend>
@@ -515,7 +515,7 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   <!-- Conditional: online attendee questions -->
   <section id="online-section" class="fb-conditional" aria-labelledby="online-heading">
     <div class="fb-conditional-inner">
-      <h3 id="online-heading">Online experience</h3>
+      <h2 id="online-heading">Online experience</h2>
 
       <fieldset>
         <legend>Could you hear and see what was happening clearly?</legend>
