@@ -78,7 +78,7 @@ Requirements:
       {% endfor %}
       {% for item in site.data.navigation.utility %}
         <li>
-          <a role="button" class="{{ item.type | default: 'secondary' }}"
+          <a class="{{ item.type | default: 'secondary' }}"
              href="{{ item.url }}"
              {% if item.external %}target="_blank"{% endif %}>
             {{ item.label }}{% if item.external %}<span aria-hidden="true">&nbsp;↗</span>{% endif %}
