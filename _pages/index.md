@@ -70,8 +70,8 @@ permalink: "/"
         <div class="row-content row-content-column">
           {% if event.image %}
             <div class="meetup-thumbnail">
-              <a href="{{ event.url }}">
-                {% picture events /events/{{ event.image }} alt="{{ event.topic | default: event.title | escape }}" %}
+              <a href="{{ event.url }}" tabindex="-1" aria-hidden="true">
+                {% picture events /events/{{ event.image }} alt="" %}
               </a>
             </div>
           {% endif %}
@@ -121,8 +121,8 @@ permalink: "/"
         <div class="row-content row-content-column">
           {% if event.image %}
             <div class="meetup-thumbnail">
-              <a href="{{ event.url }}">
-                {% picture events /events/{{ event.image }} alt="{{ event.topic | default: event.title | escape }}" %}
+              <a href="{{ event.url }}" tabindex="-1" aria-hidden="true">
+                {% picture events /events/{{ event.image }} alt="" %}
               </a>
             </div>
           {% endif %}
