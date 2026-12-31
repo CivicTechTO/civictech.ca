@@ -78,11 +78,14 @@ jobs:
         env:
           FEEDBACK_TOKEN: ${{ secrets.FEEDBACK_TOKEN }}
 
+      # Keyed on source images AND picture presets: a preset change (new widths
+      # or formats) must produce a new key, or the exact-key hit skips saving
+      # and every later build regenerates the new derivatives.
       - name: Cache generated image derivatives
         uses: actions/cache@v6
         with:
           path: _site/assets/thumbs
-          key: jpt-thumbs-${{ hashFiles('archives/images/**') }}
+          key: jpt-thumbs-${{ hashFiles('archives/images/**', '_data/picture.yml') }}
           restore-keys: |
             jpt-thumbs-
 
