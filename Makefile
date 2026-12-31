@@ -7,9 +7,11 @@ all: serve
 serve:
 	hugo server
 
-# Build the site into public/
+# Build the site into public/. Fine for local use; CI and Pages run the script
+# without --skip-case-clashes.
 build:
 	hugo --gc
+	python3 scripts/write_legacy_redirects.py --skip-case-clashes
 
 # Check the built site: JSON-LD, feed, redirects, internal links, entities, navigation and images
 check: build

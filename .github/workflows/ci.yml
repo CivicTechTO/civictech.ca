@@ -27,6 +27,9 @@ jobs:
       - name: Validate meetup image references
         run: make validate
 
+      - name: Test legacy redirect script
+        run: python3 scripts/test_write_legacy_redirects.py
+
       - name: Install Hugo
         run: |
           wget -q -O "${RUNNER_TEMP}/hugo.deb" \
@@ -49,6 +52,11 @@ jobs:
       # assets/redirects.csv lacks (layouts/_partials/check-redirect-from.html).
       - name: Build Hugo site
         run: hugo --gc
+
+      # Static pages at the old Jekyll URLs Hugo can't create, such as
+      # /people/Lilly Tong/. Must stay in both ci.yml and pages.yml.
+      - name: Write legacy redirect pages
+        run: python3 scripts/write_legacy_redirects.py
 
       - name: Check built output
         run: python3 scripts/check_output.py
@@ -118,7 +126,9 @@ jobs:
             local subdir="$2"
             local file=public/index.html
             if [ -n "$subdir" ]; then
-              file=$(find "public/$subdir" -type f -name "index.html" | sort | head -1)
+              # Skip redirect pages: they sort before the real ones.
+              file=$(find "public/$subdir" -type f -name "index.html" -print0 \
+                | xargs -0 grep -L 'http-equiv="refresh"' | sort | head -1)
             fi
             if [ ! -f "$file" ]; then
               echo "::error::[$label] No index.html found at public/$subdir"

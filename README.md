@@ -76,7 +76,7 @@ The content lives in the `archives/` submodule. If it's empty, run `git submodul
 The archives added an old URL to a record's `redirect_from`. Add a row to `assets/redirects.csv` for each URL listed (see [docs/hugo-migration.md](docs/hugo-migration.md#legacy-urls)).
 
 **Old URLs on a local server**
-macOS file names aren't case-sensitive, so `hugo server` answers old mixed-case URLs such as `/people/Lilly%20Tong/` directly. On the live site they are forwarded by `404.html`.
+macOS file names aren't case-sensitive, so `hugo server` answers old mixed-case URLs such as `/people/Lilly%20Tong/` directly. The built site has redirect pages for them, written after Hugo by `scripts/write_legacy_redirects.py`. `make build` skips 59 of these on macOS, so never deploy a local build.
 
 ## Development Scripts
 

@@ -7,8 +7,9 @@ Standard library only. Exits non-zero and lists each failure. Checks:
   jsonld     every ld+json block parses; meetups are Events; no literal entities
   feed       feed.xml is Atom with complete entries; summaries have no entities
   redirects  every _redirects target exists, and each old URL is served by a
-             redirect stub or the 404.html map with the same target;
-             every assets/redirects.csv row is included
+             redirect page with the same target; every assets/redirects.csv
+             row is included; the other (legacy) URLs also have a fallback
+             link, keep the query and fragment, and match the 404.html map
   links      internal href/src/srcset and og/twitter image URLs resolve
   entities   no double-escaped entities (&amp;rsquo;) in HTML
   navigation current links in the desktop and mobile menus
@@ -230,7 +231,10 @@ def check_redirects():
     moved = json.loads(match.group(1)) if match else {}
     if not match:
         fail("redirects", "404.html has no forwarding map")
+    with open(ROOT / "assets" / "redirects.csv", newline="", encoding="utf-8") as f:
+        csv_urls = [row["from"] for row in csv.DictReader(f)]
     rules = {}
+    clashes = legacy = 0
     for line in (PUBLIC / "_redirects").read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
@@ -241,17 +245,33 @@ def check_redirects():
             continue
         stub = PUBLIC / unquote(old).lstrip("/")
         stub = stub if stub.suffix == ".html" else stub / "index.html"
-        if is_file(stub):
-            found = stub_target.search(stub.read_text(encoding="utf-8"))
-            served = internal_path(found.group(1)) if found else None
-            if served != new:
-                fail("redirects", f"{old}: stub goes to {served}, _redirects to {new}")
-        elif moved.get(unquote(old)) != new:
-            fail("redirects", f"{old}: no stub and 404.html map has {moved.get(unquote(old))}")
-    with open(ROOT / "assets" / "redirects.csv", newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            if row["from"] not in rules:
-                fail("redirects", f"{row['from']}: in assets/redirects.csv but not _redirects")
+        is_legacy = unquote(old) not in csv_urls
+        legacy += is_legacy
+        if is_legacy and moved.get(unquote(old)) != new:
+            fail("redirects", f"{old}: 404.html map has {moved.get(unquote(old))}")
+        if not is_file(stub):
+            if is_legacy and stub.exists():
+                clashes += 1  # this disk ignores case; never true on Linux
+            else:
+                fail("redirects", f"{old}: no redirect page")
+            continue
+        html = stub.read_text(encoding="utf-8")
+        found = stub_target.search(html)
+        served = internal_path(found.group(1)) if found else None
+        if served != new:
+            fail("redirects", f"{old}: stub goes to {served}, _redirects to {new}")
+        if is_legacy:
+            for part in (f'<a href="{new}">', f'location.replace("{new}" + location.search + location.hash)'):
+                if part not in html:
+                    fail("redirects", f"{old}: redirect page lacks {part}")
+    for url in csv_urls:
+        if url not in rules:
+            fail("redirects", f"{url}: in assets/redirects.csv but not _redirects")
+    if len(moved) != legacy:
+        fail("redirects", f"404.html map has {len(moved)} URLs, _redirects has {legacy} legacy ones")
+    print(f"{legacy} legacy URLs, {len(csv_urls)} from assets/redirects.csv")
+    if clashes:
+        print(f"note: {clashes} legacy URLs differ only by case and can't exist on this disk; do not deploy this build")
 
 
 if __name__ == "__main__":

@@ -76,6 +76,11 @@ conflicts in favour of v2.
    builds and deploys with Hugo.
 4. Check the deploy: run `make check`, open a few pages of each type, and try
    old URLs (`/people/Lilly%20Tong/`, `/hacknights/1/`, a dated blog URL).
+   Also try these with JavaScript off. Each must return 200, not 404, and
+   forward: `/people/Lilly%20Tong/`, `/organizations/ASL19/` (case only) and
+   an accented name. This is the first time the legacy redirect pages are
+   served by GitHub Pages itself. With JavaScript on, check that
+   `/people/Lilly%20Tong/?a=1#x` keeps `?a=1#x`.
 5. Tag `v2.0.0`, with release notes covering the URL changes and the new
    requirements (Hugo instead of Ruby).
 6. Remove `v2` from the branches in `ci.yml` and delete the branch.
@@ -241,19 +246,31 @@ section titles in `_index.md`), `data/`, `assets/` (icons, logo,
 
 ## Legacy URLs
 
-Hugo can't write a file at a path containing a space, so it can't put
-redirect stubs at the old Jekyll URLs. Instead, `_partials/legacy-urls.html`
-derives an old→new map from the file names. Jekyll used the name minus
-trailing dots. At archive pin `5248d3b`, the map has 896 entries. It is
-published two ways:
+Hugo cleans up page paths, so it can't put a page at the old Jekyll URLs.
+Instead, `_partials/legacy-urls.html` derives an old→new map from the file
+names. Jekyll used the name minus trailing dots. At archive pin `5248d3b`,
+the map has 896 entries: 837 contain a space and 59 differ only by case. It
+is used in three ways:
 
-- **`404.html`** carries the map and forwards with `location.replace`. That
-  works on GitHub Pages, but only for browsers: crawlers see a 404. The page
-  is 76 KB, 25 KB gzipped. The current Jekyll site has no `404.html` at all.
+- **Static redirect pages.** After `hugo`, `scripts/write_legacy_redirects.py`
+  writes a page at each old URL. Without JavaScript, the page forwards by
+  meta refresh, with a link as a fallback, and the query and fragment are
+  lost. With JavaScript, they are kept.
+  The script never replaces an existing page; it stops if one is in the way.
+  Both `ci.yml` and `pages.yml` must run it, or the old URLs return 404
+  without JavaScript.
+- **`404.html`** carries the map and forwards with `location.replace`, for
+  builds without those pages, such as `hugo server`. The page is 76 KB,
+  25 KB gzipped. The current Jekyll site has no `404.html` at all.
 - **`_redirects`** is Netlify / Cloudflare Pages format: the CSV rows plus
-  the legacy map as real 301s, 1,936 rules at that pin. GitHub Pages ignores it.
-  Cloudflare Pages caps static redirects at 2,000, so it is close to that
-  limit.
+  the legacy map as real 301s, 1,936 rules at that pin. GitHub Pages ignores
+  it, but the script and `check_output.py` read it. Cloudflare Pages caps
+  static redirects at 2,000, so it is close to that limit.
+
+The 59 case-only URLs can't exist beside the real pages on a default macOS
+disk, where `/organizations/ASL19/` and `/organizations/asl19/` are the same
+folder. `make build` skips them there and says so. Never deploy a build made
+on such a disk. The script stops instead of skipping in CI and Pages.
 
 ### URL check against production (2026-12-31)
 
