@@ -430,6 +430,16 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   color: #c0392b;
   font-weight: 600;
 }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 
 <div class="feedback-wrapper">
