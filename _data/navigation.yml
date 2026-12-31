@@ -20,7 +20,7 @@ main:
 
 utility:
   - label: "Slack"
-    url: "http://link.civictech.ca/slack"
+    url: "https://link.civictech.ca/slack"
     type: "secondary"
     external: true
   - label: "RSVP"
