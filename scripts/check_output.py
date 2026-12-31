@@ -12,7 +12,7 @@ Standard library only. Exits non-zero and lists each failure. Checks:
   links      internal href/src/srcset and og/twitter image URLs resolve
   entities   no double-escaped entities (&amp;rsquo;) in HTML
   navigation current links in the desktop and mobile menus
-  images     named meetup thumbnails and decorative detail images
+  images     meetup image markup and preview-safe, lazy project cards
 """
 
 import csv
@@ -142,15 +142,23 @@ def check_navigation(rel, page):
 
 def check_images(rel, page):
     for image in page.images:
-        if not image.get("src", "").startswith("/images/events/"):
+        src = image.get("src", "")
+        classes = image.get("class", "").split()
+        if "ogimage" in classes:
+            if src.startswith(BASE + "/"):
+                fail("images", f"{rel}: expected a same-origin path for {src}")
+            if rel in ("/", "/projects/") and image.get("loading") != "lazy":
+                fail("images", f"{rel}: expected lazy loading for {src}")
+            continue
+        if not src.startswith("/images/events/"):
             continue
         widths = [item.split()[-1] for item in image.get("srcset", "").split(",") if item.strip()]
         if rel in ("/", "/events/"):
             if not image.get("alt") or widths != ["345w", "690w"] or image.get("sizes") != "auto, 345px":
-                fail("images", f"{rel}: invalid thumbnail {image['src']}")
-        elif "meetup-image" in image.get("class", "").split():
+                fail("images", f"{rel}: invalid thumbnail {src}")
+        elif "meetup-image" in classes:
             if image.get("alt") != "" or widths != ["690w"] or image.get("sizes") != "100vw":
-                fail("images", f"{rel}: invalid detail image {image['src']}")
+                fail("images", f"{rel}: invalid detail image {src}")
 
 
 def check_pages():
