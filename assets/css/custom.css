@@ -608,3 +608,9 @@ aside .ogimage {
   align-items: center;
   gap: 0.25rem;
 }
+
+/* About Us names sit under h2 section headings; keep the former h4 size */
+.custom_grid hgroup h3 {
+  --pico-font-size: 1.25rem;
+  --pico-line-height: 1.2;
+}

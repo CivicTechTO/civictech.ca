@@ -13,7 +13,7 @@ Requirements:
 
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="container">
-  <nav role="navigation">
+  <nav aria-label="Main">
     <ul>
       <li>
         <a href="{{ '/' | relative_url }}" class="contrast">
@@ -64,7 +64,7 @@ Requirements:
 <dialog id="mobile-menu" class="mobile-menu mobile-only" aria-label="Site menu">
 <aside>
   <button class="close-menu" aria-label="Close menu">&times;</button>
-  <nav>
+  <nav aria-label="Mobile">
     <ul>
       {% for item in site.data.navigation.main %}
         <li>
