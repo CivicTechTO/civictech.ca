@@ -380,7 +380,7 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   font-size: 1rem;
   font-weight: 600;
   padding: 1rem 2rem;
-  background: var(--pico-primary);
+  background: var(--pico-primary-background);
   color: var(--pico-primary-inverse);
   border: none;
   border-radius: var(--pico-border-radius);
@@ -389,7 +389,7 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   margin: 0;
 }
 #submit-btn:not(:disabled):hover {
-  background: var(--pico-primary-hover);
+  background: var(--pico-primary-hover-background);
   transform: translateY(-1px);
 }
 #submit-btn:not(:disabled):active { transform: translateY(0); }
