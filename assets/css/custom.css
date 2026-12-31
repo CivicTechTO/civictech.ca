@@ -15,6 +15,17 @@
    ==========================================================================
 */
 
+/* Keep muted text readable on dark card backgrounds. */
+:root[data-theme="dark"] {
+  --pico-muted-color: #8b94a5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --pico-muted-color: #8b94a5;
+  }
+}
+
 hgroup:last-child,
 p:last-child,
 blockquote:last-child,
