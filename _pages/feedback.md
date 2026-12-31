@@ -471,7 +471,7 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   </div>
 
   <!-- Conditional: new attendee questions -->
-  <section id="new-attendee-section" class="fb-conditional" aria-labelledby="new-attendee-heading">
+  <section id="new-attendee-section" class="fb-conditional" inert aria-hidden="true" aria-labelledby="new-attendee-heading">
     <div class="fb-conditional-inner">
       <h3 id="new-attendee-heading">As a first-timerâ€¦</h3>
 
@@ -500,11 +500,11 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
           <label><input type="radio" name="would_return" value="maybe"><span class="pill-btn">Maybe</span></label>
           <label><input type="radio" name="would_return" value="no"><span class="pill-btn">No</span></label>
         </div>
-        <div id="return-maybe-followup" class="fb-followup">
+        <div id="return-maybe-followup" class="fb-followup" inert aria-hidden="true">
           <label for="return_maybe_reason">What would need to be different?</label>
           <textarea id="return_maybe_reason" name="return_maybe_reason" rows="2"></textarea>
         </div>
-        <div id="return-no-followup" class="fb-followup">
+        <div id="return-no-followup" class="fb-followup" inert aria-hidden="true">
           <label for="return_no_reason">Why not?</label>
           <textarea id="return_no_reason" name="return_no_reason" rows="2"></textarea>
         </div>
@@ -513,7 +513,7 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
   </section>
 
   <!-- Conditional: online attendee questions -->
-  <section id="online-section" class="fb-conditional" aria-labelledby="online-heading">
+  <section id="online-section" class="fb-conditional" inert aria-hidden="true" aria-labelledby="online-heading">
     <div class="fb-conditional-inner">
       <h3 id="online-heading">Online experience</h3>
 
@@ -665,27 +665,37 @@ summary: "ðŸ”“ Help us make Civic Tech Toronto better. Responses are anonymous â
     submitBtn.disabled = !meetupInput.value || dayOfWeek !== 2;
   });
 
+  function setSectionVisible(section, visible) {
+    section.classList.toggle('is-visible', visible);
+    section.toggleAttribute('inert', !visible);
+    if (visible) {
+      section.removeAttribute('aria-hidden');
+    } else {
+      section.setAttribute('aria-hidden', 'true');
+    }
+  }
+
   // Show/hide would_return follow-up questions
   var returnMaybeFollowup = document.getElementById('return-maybe-followup');
   var returnNoFollowup = document.getElementById('return-no-followup');
   form.querySelectorAll('input[name="would_return"]').forEach(function (input) {
     input.addEventListener('change', function () {
-      returnMaybeFollowup.classList.toggle('is-visible', input.value === 'maybe');
-      returnNoFollowup.classList.toggle('is-visible', input.value === 'no');
+      setSectionVisible(returnMaybeFollowup, input.value === 'maybe');
+      setSectionVisible(returnNoFollowup, input.value === 'no');
     });
   });
 
   // Show/hide new-attendee section
   form.querySelectorAll('input[name="first_time"]').forEach(function (input) {
     input.addEventListener('change', function () {
-      newAttendeeSection.classList.toggle('is-visible', input.value === 'yes');
+      setSectionVisible(newAttendeeSection, input.value === 'yes');
     });
   });
 
   // Show/hide online section
   form.querySelectorAll('input[name="attendance_mode"]').forEach(function (input) {
     input.addEventListener('change', function () {
-      onlineSection.classList.toggle('is-visible', input.value === 'online');
+      setSectionVisible(onlineSection, input.value === 'online');
     });
   });
 
