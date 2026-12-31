@@ -1,24 +1,17 @@
 presets:
-  # default:
-  #   formats: [webp]
-  #   widths: [1000]
-  #   sizes:
-  #     mobile: 100vw
-  #     default: 1000px
-  #   attributes:
-  #     loading: lazy
-  #     decoding: async
-
   events:
     formats: [webp]
-    widths: [690]
-    sizes:
-      mobile: 100vw
-      # sync with .meetup-thumbnail in custom.css - 2x width
-      default: 690px
+    widths: [345, 690]
+    # Auto uses the laid-out width of lazy images. The fallback matches .meetup-thumbnail's max-width.
+    size: "auto, 345px"
     attributes:
       loading: lazy
     dimension_attributes: true
 
-media_queries:
-  mobile: "(max-width: 600px)"
+  event_detail:
+    formats: [webp]
+    widths: [690]
+    size: 100vw
+    attributes:
+      loading: lazy
+    dimension_attributes: true
