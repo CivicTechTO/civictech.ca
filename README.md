@@ -94,7 +94,7 @@ Content is managed in the `archives/` submodule, which holds the historical data
 | --- | --- |
 | `hugo.toml` | Site configuration, including the archive mounts |
 | `layouts/` | Templates |
-| `content/` | Site pages (about, code of conduct, feedback, …) and list page settings |
+| `content/` | Site pages (about, code of conduct, …) and list page settings |
 | `data/` | Navigation, footer and social link data |
 | `assets/` | Files Hugo processes: icons, logo, `redirects.csv` |
 | `static/` | Files copied as they are: CSS, JavaScript, images, `llms.txt` |
