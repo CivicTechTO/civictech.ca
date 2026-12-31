@@ -423,6 +423,51 @@ dialog.mobile-menu {
   vertical-align: middle;
 }
 
+/* Desktop header utility links (Slack, RSVP): native links styled like Pico
+   buttons, so they keep link semantics instead of role="button". */
+a.nav-action {
+  --pico-background-color: var(--pico-primary-background);
+  --pico-border-color: var(--pico-primary-border);
+  --pico-color: var(--pico-primary-inverse);
+  display: inline-block;
+  height: auto;
+  margin: 0;
+  padding: calc(var(--pico-nav-link-spacing-vertical) - var(--pico-border-width) * 2) var(--pico-nav-link-spacing-horizontal);
+  border: var(--pico-border-width) solid var(--pico-border-color);
+  border-radius: var(--pico-border-radius);
+  background-color: var(--pico-background-color);
+  color: var(--pico-color);
+  font-size: 1rem;
+  line-height: var(--pico-line-height);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--pico-transition), border-color var(--pico-transition),
+    color var(--pico-transition), box-shadow var(--pico-transition);
+}
+a.nav-action:is(:hover, :active, :focus) {
+  --pico-background-color: var(--pico-primary-hover-background);
+  --pico-border-color: var(--pico-primary-hover-border);
+  --pico-color: var(--pico-primary-inverse);
+  text-decoration: none;
+}
+a.nav-action:focus-visible {
+  box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-primary-focus);
+}
+a.nav-action.secondary {
+  --pico-background-color: var(--pico-secondary-background);
+  --pico-border-color: var(--pico-secondary-border);
+  --pico-color: var(--pico-secondary-inverse);
+}
+a.nav-action.secondary:is(:hover, :active, :focus) {
+  --pico-background-color: var(--pico-secondary-hover-background);
+  --pico-border-color: var(--pico-secondary-hover-border);
+}
+a.nav-action.secondary:focus-visible {
+  box-shadow: 0 0 0 var(--pico-outline-width) var(--pico-secondary-focus);
+}
+
 /* === 07. Responsive Adjustments === */
 
 /* Fix spacing between heading and subtext in hgroup for better readability on mobile */
