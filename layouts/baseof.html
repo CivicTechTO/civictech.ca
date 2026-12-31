@@ -4,6 +4,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
+  <script>
+    /* Apply a saved Light/Dark choice before the page paints, so it never
+       flashes the OS theme first. "auto" (or nothing saved) leaves data-theme
+       unset and Pico follows prefers-color-scheme. Key shared with
+       assets/js/minimal-theme-switcher.js. */
+    try {
+      const scheme = localStorage.getItem("picoPreferredColorScheme");
+      if (scheme === "light" || scheme === "dark") {
+        document.documentElement.setAttribute("data-theme", scheme);
+      }
+    } catch (e) {}
+  </script>
   {{- $title := partial "title.html" . | default site.Title }}
   {{- $desc := .Description | default site.Params.description | plainify | replaceRE `\n` "" }}
   <title>{{ $title }}</title>
@@ -32,7 +44,7 @@
 </head>
 
 <body>
-  {{ partialCached "header.html" . }}
+  {{ partial "header.html" . }}
   <main role="main" id="main-content" class="container" tabindex="-1">
     {{ block "main" . }}{{ end }}
   </main>
@@ -40,7 +52,6 @@
   {{ partialCached "footer.html" . }}
 
   <script defer src="/assets/js/minimal-theme-switcher.js"></script>
-  <script defer src="/assets/js/modal.js"></script>
   <script defer src="/assets/js/navigation.js"></script>
 </body>
 </html>

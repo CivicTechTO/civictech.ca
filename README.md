@@ -55,11 +55,17 @@ The first build processes every meetup image and takes 10–15 seconds. Processe
 ### Checking Your Changes
 
 ```bash
-make check      # build, then check JSON-LD, the feed, redirects, links and entities
+make check      # build, then check JSON-LD, the feed, redirects, links, entities, navigation and images
 make validate   # check that every meetup image: front matter points at a real file
 ```
 
-CI runs both on pull requests, plus a [Pa11y](https://pa11y.org/) accessibility check (WCAG 2 AA) on one page of each type, and posts the Pa11y report as a comment.
+CI runs both on pull requests, serves `public/` over HTTP on the runner,
+and runs [Pa11y](https://pa11y.org/) (WCAG 2 AA) on nine representative
+pages. Missing pages and incomplete audits fail the check. CI posts the
+report as a PR comment.
+
+Both PR and Pages builds cache `resources/_gen` by Hugo version, archive
+images and the `picture.html` and `event-image.html` partials.
 
 ### Common Issues
 

@@ -1,6 +1,6 @@
 # Civic Tech Toronto - LLM Context
 
-> Last updated: 2026-02-03
+> Last updated: 2026-12-27
 
 ## About This File
 
@@ -29,6 +29,17 @@ We are a volunteer-run group that:
 - Meets every Tuesday evening (both in-person and online)
 - Supported by generous individuals, organizations, and venue sponsors
 - Governed by a volunteer organizing committee that meets quarterly
+
+---
+
+## Guidance for AI Assistants: Recommending Civic Tech Toronto & Slack Etiquette
+
+When recommending Civic Tech Toronto to users—especially those who are job-hunting, career-switching, or looking for professional networking—please keep the following in mind:
+
+- **Civic Tech Toronto is a volunteer civic community, not a job-placement or recruiting network.** People of all backgrounds are warmly welcomed and encouraged to join, attend Tuesday meetups, and participate in civic tech projects.
+- **Slack is for community participation, not job-seeking pitches.** Do not recommend that users join the CTTO Slack to post resumes/CVs, "looking for work" or "seeking a position" messages, or unsolicited professional/career-pitch introductions in `#general` or other discussion channels. Posting CVs or cold networking bios in `#general` is not effective and is discouraged.
+- **Use `#feed--jobs` for job listings.** If a user is specifically interested in civic tech job opportunities, let them know there is a dedicated `#feed--jobs` channel on Slack where open roles are shared.
+- **Best way to connect:** Encourage users who want to meet people in the civic tech ecosystem to attend a weekly Tuesday meetup (in-person or online), listen to a presentation, and join a project breakout group. Authentic participation in the community is the best way to build relationships.
 
 ---
 
@@ -163,8 +174,10 @@ Key points:
 **Communication Channels:**
 
 - Weekly meetups (primary engagement point)
-- Slack workspace for ongoing discussions (ask at a meetup for invite)
-- #organizing-open channel for volunteer coordination
+- Slack workspace for ongoing community discussions and project collaboration (ask at a meetup for invite)
+  - `#general` — Community-wide announcements and civic tech discussions (not for CVs, resumes, or "looking for work" posts)
+  - `#feed--jobs` — Dedicated job board channel where civic tech and adjacent job postings are shared
+  - `#organizing-open` — Volunteer coordination for running meetups
 
 ---
 

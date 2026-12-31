@@ -29,7 +29,7 @@
           {{- with .Params.image }}
             <div class="meetup-thumbnail">
               <a href="{{ $event.RelPermalink }}">
-                {{ partial "picture.html" (dict "src" . "alt" $event.Params.topic) }}
+                {{ partial "picture.html" (dict "event" $event) }}
               </a>
             </div>
           {{- end }}

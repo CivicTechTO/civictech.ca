@@ -1,7 +1,17 @@
-{{- /* Hugo image-pipeline counterpart of the jekyll_picture_tag "events"
-  preset: a 690px WebP in srcset and an 800px original-format fallback. */ -}}
-{{- with partialCached "event-image.html" .src .src }}
+{{- /* Linked thumbnails need a name. On the event page the heading already
+  supplies it, so the adjacent image is decorative. */ -}}
+{{- $src := .event.Params.image }}
+{{- with partialCached "event-image.html" $src $src }}
   {{- $webp := .Resize "690x webp" }}
   {{- $fallback := .Resize (cond (eq .MediaType.SubType "png") "800x png" "800x jpg") }}
-  <img alt="{{ $.alt }}"{{ with $.class }} class="{{ . }}"{{ end }} src="{{ $fallback.RelPermalink }}" srcset="{{ $webp.RelPermalink }} 690w" sizes="(max-width: 600px) 100vw, 690px" width="{{ .Width }}" height="{{ .Height }}" loading="lazy">
+  <img
+    {{- if $.detail }}
+    class="meetup-image" alt="" sizes="100vw"
+    srcset="{{ $webp.RelPermalink }} 690w"
+    {{- else }}
+    {{- $small := .Resize "345x webp" }}
+    alt="{{ $.event.Params.topic | default $.event.Title }}" sizes="auto, 345px"
+    srcset="{{ $small.RelPermalink }} 345w, {{ $webp.RelPermalink }} 690w"
+    {{- end }}
+    src="{{ $fallback.RelPermalink }}" width="{{ $fallback.Width }}" height="{{ $fallback.Height }}" loading="lazy">
 {{- end }}

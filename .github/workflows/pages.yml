@@ -26,6 +26,8 @@ env:
 
 jobs:
   build:
+    # A manual dispatch can select any branch, including v2.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
 
     steps:

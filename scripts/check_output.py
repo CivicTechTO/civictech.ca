@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the Hugo POC's built site for problems a page-by-page look would miss.
+"""Check the built Hugo site for problems a page-by-page look would miss.
 
 Usage: python3 scripts/check_output.py [public-dir]   (default public/)
 
@@ -11,6 +11,8 @@ Standard library only. Exits non-zero and lists each failure. Checks:
              every assets/redirects.csv row is included
   links      internal href/src/srcset and og/twitter image URLs resolve
   entities   no double-escaped entities (&amp;rsquo;) in HTML
+  navigation current links in the desktop and mobile menus
+  images     named meetup thumbnails and decorative detail images
 """
 
 import csv
@@ -78,12 +80,18 @@ class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.urls = []
+        self.current = []
+        self.images = []
         self.jsonld = []
         self.refresh = None
         self._in_jsonld = False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "a" and "aria-current" in a:
+            self.current.append((a.get("href", "").rstrip("/"), a["aria-current"]))
+        if tag == "img":
+            self.images.append(a)
         if tag == "script" and a.get("type") == "application/ld+json":
             self._in_jsonld = True
             self.jsonld.append("")
@@ -117,6 +125,34 @@ def strings(value):
             yield from strings(v)
 
 
+def check_navigation(rel, page):
+    # A site-wide cached header can look correct on one page and be wrong
+    # everywhere else. Check both menus across exact, parent and no matches.
+    if rel == "/":
+        expected = []
+    elif rel in ("/about-us/", "/code-of-conduct/", "/events/"):
+        expected = [(rel.rstrip("/"), "page")] * 2
+    elif re.fullmatch(r"/events/\d+/", rel):
+        expected = [("/events", "true")] * 2
+    else:
+        return
+    if page.current != expected:
+        fail("navigation", f"{rel}: expected {expected}, got {page.current}")
+
+
+def check_images(rel, page):
+    for image in page.images:
+        if not image.get("src", "").startswith("/images/events/"):
+            continue
+        widths = [item.split()[-1] for item in image.get("srcset", "").split(",") if item.strip()]
+        if rel in ("/", "/events/"):
+            if not image.get("alt") or widths != ["345w", "690w"] or image.get("sizes") != "auto, 345px":
+                fail("images", f"{rel}: invalid thumbnail {image['src']}")
+        elif "meetup-image" in image.get("class", "").split():
+            if image.get("alt") != "" or widths != ["690w"] or image.get("sizes") != "100vw":
+                fail("images", f"{rel}: invalid detail image {image['src']}")
+
+
 def check_pages():
     broken = {}
     for file in sorted(PUBLIC.rglob("*.html")):
@@ -128,6 +164,8 @@ def check_pages():
         page.feed(html)
         if page.refresh:
             continue  # redirect stubs are checked with the redirects
+        check_navigation(rel, page)
+        check_images(rel, page)
         for block in page.jsonld:
             try:
                 data = json.loads(block)
@@ -214,7 +252,7 @@ if __name__ == "__main__":
     check_pages()
     check_feed()
     check_redirects()
-    for check in ("jsonld", "feed", "redirects", "links", "entities"):
+    for check in ("jsonld", "feed", "redirects", "links", "entities", "navigation", "images"):
         problems = failures.get(check, [])
         print(f"{check}: {'ok' if not problems else f'{len(problems)} failed'}")
         for message in problems[:20]:

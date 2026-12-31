@@ -1,7 +1,7 @@
 {{- $logo := (resources.Get "logo.svg").Content | safeHTML -}}
 <a href="#main-content" class="skip-link">Skip to main content</a>
 <header class="container">
-  <nav role="navigation">
+  <nav aria-label="Main">
     <ul>
       <li>
         <a href="{{ "/" | relURL }}" class="contrast">
@@ -16,22 +16,16 @@
         <details class="dropdown">
           <summary>≡&nbsp;Menu</summary>
           <ul>
-            {{- range hugo.Data.navigation.main }}
-              <li><a href="{{ .url | relURL }}">{{ .label }}</a></li>
-            {{- end }}
+            {{ partial "navigation-links.html" . }}
           </ul>
         </details>
       </li>
       {{- range hugo.Data.navigation.utility }}
         <li>
-          <button class="{{ .type | default "secondary" }}"
-            {{- if .external }}
-              onclick="window.open('{{ .url }}', '_blank')"
-            {{- else }}
-              onclick="window.location='{{ .url | relURL }}'"
-            {{- end }}>
+          <a class="nav-action {{ .type | default "secondary" }}" href="{{ .url | relURL }}"
+             {{ if .external }}target="_blank" rel="noopener"{{ end }}>
             {{ .label }}{{ if .external }}<span aria-hidden="true">&nbsp;↗</span>{{ end }}
-          </button>
+          </a>
         </li>
       {{- end }}
     </ul>
@@ -47,27 +41,21 @@
   </nav>
 </header>
 
-<!-- Mobile Menu -->
-<div id="mobile-menu" class="mobile-menu mobile-only" hidden>
-  <button class="close-menu" aria-label="Close menu">&times;</button>
-<aside>
-  <nav>
-    <ul>
-      {{- range hugo.Data.navigation.main }}
-        <li><a href="{{ .url | relURL }}">{{ .label }}</a></li>
-      {{- end }}
-      {{- range hugo.Data.navigation.utility }}
-        <li>
-          <a role="button" class="{{ .type | default "secondary" }}"
-             href="{{ .url }}"
-             {{ if .external }}target="_blank"{{ end }}>
-            {{ .label }}{{ if .external }}<span aria-hidden="true">&nbsp;↗</span>{{ end }}
-          </a>
-        </li>
-      {{- end }}
-    </ul>
-  </nav>
-</aside>
-</div>
-
-<div id="menu-backdrop" class="menu-backdrop mobile-only" hidden></div>
+<dialog id="mobile-menu" class="mobile-menu mobile-only" aria-label="Site menu">
+  <aside>
+    <button class="close-menu" aria-label="Close menu">&times;</button>
+    <nav aria-label="Mobile">
+      <ul>
+        {{ partial "navigation-links.html" . }}
+        {{- range hugo.Data.navigation.utility }}
+          <li>
+            <a class="{{ .type | default "secondary" }}" href="{{ .url | relURL }}"
+               {{ if .external }}target="_blank" rel="noopener"{{ end }}>
+              {{ .label }}{{ if .external }}<span aria-hidden="true">&nbsp;↗</span>{{ end }}
+            </a>
+          </li>
+        {{- end }}
+      </ul>
+    </nav>
+  </aside>
+</dialog>

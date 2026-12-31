@@ -52,7 +52,7 @@
 
       <aside>
         {{- with .Params.image }}
-          {{ partial "picture.html" (dict "src" . "alt" $.Params.topic "class" "meetup-image") }}
+          {{ partial "picture.html" (dict "event" $ "detail" true) }}
         {{- end }}
         <h2>Details</h2>
         {{- with .Params.eventUrl }}

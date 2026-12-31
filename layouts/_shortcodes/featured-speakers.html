@@ -1,6 +1,6 @@
 {{- range partial "featured.html" "people" }}
 <hgroup>
-<a href="{{ .RelPermalink }}"><h4>{{ partial "title.html" . }}</h4></a>
+<a href="{{ .RelPermalink }}"><h3>{{ partial "title.html" . }}</h3></a>
 <p>
 {{ with partial "wikilink-names.html" .Params.organization }}{{ delimit . ", " }}{{ else }}Unassociated{{ end }}
 </p>

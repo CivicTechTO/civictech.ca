@@ -1,7 +1,7 @@
 <footer class="container">
-  <header>
+  <div>
     <p><a href="{{ "/" | relURL }}">{{ (resources.Get "logo.svg").Content | safeHTML }}{{ site.Title }}</a></p>
-  </header>
+  </div>
   <div class="grid">
     <p>{{ site.Params.description }}</p>
     <div>
@@ -10,12 +10,12 @@
     </div>
   </div>
   <hr/>
-  <nav aria-label="Theme switcher">
+  <nav aria-label="Theme switcher" class="theme-switcher">
     <ul><li><strong>Change Theme</strong></li></ul>
     <ul>
-      <li><a href="#" data-theme-switcher="auto">Auto</a></li>
-      <li><a href="#" data-theme-switcher="light">Light</a></li>
-      <li><a href="#" data-theme-switcher="dark">Dark</a></li>
+      <li><button type="button" class="secondary outline" data-theme-switcher="auto" aria-pressed="false">Auto</button></li>
+      <li><button type="button" class="secondary outline" data-theme-switcher="light" aria-pressed="false">Light</button></li>
+      <li><button type="button" class="secondary outline" data-theme-switcher="dark" aria-pressed="false">Dark</button></li>
     </ul>
   </nav>
 </footer>
