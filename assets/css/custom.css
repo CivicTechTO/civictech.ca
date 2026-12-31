@@ -217,6 +217,26 @@ nav[aria-label="breadcrumb"] {
   font-size: 0.9rem;
 }
 
+/* Footer theme switcher: the active option (aria-pressed="true") is filled,
+   the others are outlined, so the current theme doesn't rely on colour alone.
+   Colours are set directly so Pico's outline hover/focus rules can't undo them. */
+.theme-switcher button[aria-pressed="true"] {
+  background-color: var(--pico-secondary-background);
+  border-color: var(--pico-secondary-border);
+  color: var(--pico-secondary-inverse);
+}
+
+.theme-switcher button[aria-pressed="true"]:hover {
+  background-color: var(--pico-secondary-hover-background);
+  border-color: var(--pico-secondary-hover-border);
+}
+
+/* Pico's 25%-opacity focus ring is under 3:1 against the page in both themes */
+.theme-switcher button:focus-visible {
+  outline: var(--pico-outline-width) solid var(--pico-secondary);
+  outline-offset: 2px;
+}
+
 /* Sticky list headers */
 
 header.sticky {

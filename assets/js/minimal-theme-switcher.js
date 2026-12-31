@@ -3,16 +3,20 @@
  *
  * Pico.css - https://picocss.com
  * Copyright 2019-2024 - Licensed under MIT
+ *
+ * The saved choice is first applied by the inline script in
+ * _layouts/base.html, before the page paints. This file wires up the footer
+ * buttons and keeps their aria-pressed state in sync.
  */
 
 const themeSwitcher = {
   // Config
   _scheme: "auto",
-  menuTarget: "details.dropdown",
-  buttonsTarget: "a[data-theme-switcher]",
+  schemes: ["auto", "light", "dark"],
+  buttonsTarget: "button[data-theme-switcher]",
   buttonAttribute: "data-theme-switcher",
   rootAttribute: "data-theme",
-  localStorageKey: "picoPreferredColorScheme",
+  localStorageKey: "picoPreferredColorScheme", // also used in _layouts/base.html
 
   // Init
   init() {
@@ -20,45 +24,37 @@ const themeSwitcher = {
     this.initSwitchers();
   },
 
-  // Get color scheme from local storage
+  // Get color scheme from local storage.
+  // Reading localStorage throws when storage is blocked, so guard it.
   get schemeFromLocalStorage() {
-    return window.localStorage?.getItem(this.localStorageKey) ?? this._scheme;
-  },
-
-  // Preferred color scheme
-  get preferredColorScheme() {
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
+    try {
+      return window.localStorage.getItem(this.localStorageKey);
+    } catch {
+      return null;
+    }
   },
 
   // Init switchers
   initSwitchers() {
-    const buttons = document.querySelectorAll(this.buttonsTarget);
-    buttons.forEach((button) => {
-      button.addEventListener(
-        "click",
-        (event) => {
-          event.preventDefault();
-          // Set scheme
-          this.scheme = button.getAttribute(this.buttonAttribute);
-          // Close dropdown
-          document.querySelector(this.menuTarget)?.removeAttribute("open");
-        },
-        false
-      );
+    this.buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        this.scheme = button.getAttribute(this.buttonAttribute);
+        this.schemeToLocalStorage();
+      });
     });
   },
 
+  get buttons() {
+    return document.querySelectorAll(this.buttonsTarget);
+  },
+
   // Set scheme
-  // "auto" is stored as is, so the site keeps following the OS theme
-  // instead of pinning whichever theme the OS used when it was chosen.
+  // "auto" is kept as is, so the site keeps following the OS theme.
+  // Anything unknown (or nothing saved) falls back to "auto".
   set scheme(scheme) {
-    if (scheme == "auto" || scheme == "dark" || scheme == "light") {
-      this._scheme = scheme;
-    }
+    this._scheme = this.schemes.includes(scheme) ? scheme : "auto";
     this.applyScheme();
-    this.schemeToLocalStorage();
+    this.updateButtons();
   },
 
   // Get scheme
@@ -69,17 +65,31 @@ const themeSwitcher = {
   // Apply scheme
   // With no data-theme attribute, Pico applies prefers-color-scheme itself.
   applyScheme() {
-    const root = document.querySelector("html");
+    const root = document.documentElement;
     if (this.scheme == "auto") {
-      root?.removeAttribute(this.rootAttribute);
+      root.removeAttribute(this.rootAttribute);
     } else {
-      root?.setAttribute(this.rootAttribute, this.scheme);
+      root.setAttribute(this.rootAttribute, this.scheme);
     }
   },
 
-  // Store scheme to local storage
+  // Mark the active option for assistive technology and for the CSS
+  updateButtons() {
+    this.buttons.forEach((button) => {
+      const active = button.getAttribute(this.buttonAttribute) == this.scheme;
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  },
+
+  // Store scheme to local storage.
+  // Writing throws when storage is blocked or full; the theme still applies
+  // to this page, it just isn't remembered.
   schemeToLocalStorage() {
-    window.localStorage?.setItem(this.localStorageKey, this.scheme);
+    try {
+      window.localStorage.setItem(this.localStorageKey, this.scheme);
+    } catch {
+      // Storage unavailable
+    }
   },
 };
 

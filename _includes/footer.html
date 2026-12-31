@@ -6,7 +6,7 @@ Make sure your site has:
   - `logo.svg` include (used in the header)
   - `site.title` and `site.description` configured in _config.yml
   - `social-links-footer.html` include for social icons/links
-  - Theme switching JavaScript for data-theme-switcher links to work
+  - Theme switching JavaScript for the data-theme-switcher buttons to work
 {%- endcomment -%}
 
 <footer class="container">
@@ -21,12 +21,12 @@ Make sure your site has:
     </div>
   </div>
   <hr/>
-  <nav aria-label="Theme switcher">
+  <nav aria-label="Theme switcher" class="theme-switcher">
     <ul><li><strong>Change Theme</strong></li></ul>
     <ul>
-      <li><a href="#" data-theme-switcher="auto">Auto</a></li>
-      <li><a href="#" data-theme-switcher="light">Light</a></li>
-      <li><a href="#" data-theme-switcher="dark">Dark</a></li>
+      <li><button type="button" class="secondary outline" data-theme-switcher="auto" aria-pressed="false">Auto</button></li>
+      <li><button type="button" class="secondary outline" data-theme-switcher="light" aria-pressed="false">Light</button></li>
+      <li><button type="button" class="secondary outline" data-theme-switcher="dark" aria-pressed="false">Dark</button></li>
     </ul>
   </nav>
 </footer>
