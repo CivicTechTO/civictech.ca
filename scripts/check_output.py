@@ -13,6 +13,7 @@ Standard library only. Exits non-zero and lists each failure. Checks:
   entities   no double-escaped entities (&amp;rsquo;) in HTML
   navigation current links in the desktop and mobile menus
   images     named meetup thumbnails and decorative detail images
+  people     people pages link the organizations their archive record names
 """
 
 import csv
@@ -215,12 +216,35 @@ def check_feed():
         fail("feed", "home page has no feed discovery link")
 
 
-def check_redirects():
-    stub_target = re.compile(r'http-equiv="refresh" content="0; url=([^"]+)"')
+def forwarding_map():
+    """The old (file name) to new URL map in 404.html, or {} if missing."""
     page_404 = (PUBLIC / "404.html").read_text(encoding="utf-8")
     match = re.search(r"var moved = (\{.*?\});", page_404)
-    moved = json.loads(match.group(1)) if match else {}
-    if not match:
+    return json.loads(match.group(1)) if match else {}
+
+
+def check_people(moved):
+    # The template skips names it can't resolve, so a lookup bug drops the
+    # link without a build error (it did for "OptOutRights.org").
+    def url(section, name):
+        old = f"/{section}/{name.rstrip('.')}/"
+        return moved.get(old, old)
+
+    archives = ROOT / "archives"
+    for source in sorted((archives / "_people").glob("*.md")):
+        field = re.search(r"^organization:.*\n(?:[ \t-].*\n)*", source.read_text(encoding="utf-8"), re.MULTILINE)
+        for name in re.findall(r"\[\[(.+?)\]\]", field.group() if field else ""):
+            if not (archives / "_organizations" / f"{name}.md").is_file():
+                continue
+            person, org = url("people", source.stem), url("organizations", name)
+            html = (PUBLIC / unquote(person).strip("/") / "index.html").read_text(encoding="utf-8")
+            if f'href="{org}"' not in html:
+                fail("people", f"{person}: no link to {org}")
+
+
+def check_redirects(moved):
+    stub_target = re.compile(r'http-equiv="refresh" content="0; url=([^"]+)"')
+    if not moved:
         fail("redirects", "404.html has no forwarding map")
     rules = {}
     for line in (PUBLIC / "_redirects").read_text(encoding="utf-8").splitlines():
@@ -251,8 +275,10 @@ if __name__ == "__main__":
         sys.exit(f"No built site at {PUBLIC}; run hugo first.")
     check_pages()
     check_feed()
-    check_redirects()
-    for check in ("jsonld", "feed", "redirects", "links", "entities", "navigation", "images"):
+    moved = forwarding_map()
+    check_redirects(moved)
+    check_people(moved)
+    for check in ("jsonld", "feed", "redirects", "links", "entities", "navigation", "images", "people"):
         problems = failures.get(check, [])
         print(f"{check}: {'ok' if not problems else f'{len(problems)} failed'}")
         for message in problems[:20]:

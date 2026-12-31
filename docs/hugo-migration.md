@@ -135,7 +135,7 @@ section titles in `_index.md`), `data/`, `assets/` (icons, logo,
 ## How the Jekyll behaviour maps
 
 - **Wikilinks.** `_partials/wikilinks.html` strips `[[…]]` and resolves the
-  name with `site.GetPage "/<section>/<name>"`. It replaces Jekyll's
+  name with `site.GetPage "/<section>/<name>.md"`. It replaces Jekyll's
   `where: "relative_path"` scan of the whole collection on every lookup.
 - **Backlinks.** `_partials/backlink-index.html` builds a `[[name]] → pages`
   map once per (sections, fields) pair through `partialCached`.

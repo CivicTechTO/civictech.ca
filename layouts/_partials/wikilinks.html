@@ -1,8 +1,10 @@
 {{- /* Resolves [[Name]] wikilinks to pages in a section, like the Jekyll
   layouts' relative_path lookups. Takes dict "links" (string or list) and
-  "section"; returns the resolved pages, skipping unresolved names. */ -}}
+  "section"; returns the resolved pages, skipping unresolved names. The ".md"
+  is needed: GetPage would read the end of "OptOutRights.org" as a file
+  extension and drop it. */ -}}
 {{- $pages := slice }}
 {{- range partial "wikilink-names.html" .links }}
-  {{- with site.GetPage (printf "/%s/%s" $.section .) }}{{ $pages = $pages | append . }}{{ end }}
+  {{- with site.GetPage (printf "/%s/%s.md" $.section .) }}{{ $pages = $pages | append . }}{{ end }}
 {{- end }}
 {{- return $pages }}
