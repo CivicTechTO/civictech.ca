@@ -183,7 +183,6 @@ If Pa11y finds violations and the job shows red, confirm the PR merge button is 
 
 ### Notes
 
-- The `feedback_token` injection step from `pages.yml` is intentionally omitted — it requires a `FEEDBACK_TOKEN` secret not available in fork PRs, and is not needed for accessibility scanning.
 - Pa11y v9 requires Node 20+. GitHub-hosted `ubuntu-latest` runners ship with Node 20, so no explicit Node setup step is needed.
 - The `Homepage` entry passes an empty string to `find _site/` — this will locate `_site/index.html`. This is correct behaviour.
 - If a collection has no content rendered (e.g. `announcements`), the `SKIP` message is informational and does not count as a failure.

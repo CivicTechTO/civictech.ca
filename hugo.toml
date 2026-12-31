@@ -77,9 +77,6 @@ authorName = "Civic Tech Toronto"
 authorEmail = "hi@civictech.ca"
 # Entries in feed.xml, as `feed.limit` in Jekyll's _config.yml.
 feedLimit = 25
-# Written into feedback.md's script; CI sets it from the FEEDBACK_TOKEN
-# secret via the HUGO_PARAMS_FEEDBACKTOKEN environment variable.
-feedbackToken = ""
 
 # Tags and categories are namespaced ("topic/open-data"), and each namespace
 # gets an index page at /tags/<namespace>/. Jekyll derived these lists with
@@ -97,12 +94,6 @@ venues = "/venues/:contentbasename/"
 organizations = "/organizations/:contentbasename/"
 announcements = "/announcements/:contentbasename/"
 resources = "/resources/:contentbasename/"
-
-# Allow HTML content files (content/feedback.html, whose indented form markup
-# would become code blocks in Markdown). Raw HTML in Markdown is already
-# passed through (`unsafe = true`), and all content is first-party.
-[security]
-allowContent = ['! ^text/org$']
 
 [imaging]
 jpeg.quality = 75

@@ -55,11 +55,8 @@ jobs:
           restore-keys: |
             hugo-gen-${{ env.HUGO_VERSION }}-
 
-      # Writes to ./public. The feedback page's token comes from the secret.
       - name: Build Hugo site
         run: hugo --gc
-        env:
-          HUGO_PARAMS_FEEDBACKTOKEN: ${{ secrets.FEEDBACK_TOKEN }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

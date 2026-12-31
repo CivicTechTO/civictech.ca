@@ -57,7 +57,7 @@ Code that works around archive data Hugo can't read as Jekyll did is labelled `A
 ## CI/CD
 
 - **`ci.yml`**: on pull requests to `main` and `v2`. Runs `make validate`, builds with Hugo, runs `scripts/check_output.py`, then Pa11y (WCAG 2 AA) and posts a report comment.
-- **`pages.yml`**: on push to `main` (and weekly). Builds with Hugo and deploys `public/` to GitHub Pages. The feedback page's token comes from the `FEEDBACK_TOKEN` secret via `HUGO_PARAMS_FEEDBACKTOKEN`.
+- **`pages.yml`**: on push to `main` (and weekly). Builds with Hugo and deploys `public/` to GitHub Pages.
 - **`update-submodule.yml`**: daily, opens a PR bumping the `archives` submodule.
 
 Processed images are cached in `resources/_gen` (keyed on `archives/images/**`).

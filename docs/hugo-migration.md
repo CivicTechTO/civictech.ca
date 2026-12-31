@@ -1,7 +1,7 @@
 # Moving civictech.ca from Jekyll to Hugo
 
-The `v2` branch is civictech.ca rebuilt with Hugo. It builds everything the
-Jekyll site on `main` publishes:
+The `v2` branch is civictech.ca rebuilt with Hugo. It builds the following
+parts of the Jekyll site on `main`:
 - a page for every record in all seven archive collections (meetups, people,
   projects, venues, organizations, announcements, resources)
 - each collection's list page (`/events/`, `/projects/`, …)
@@ -9,6 +9,11 @@ Jekyll site on `main` publishes:
 - the redirect stubs
 - the tag and category pages that `make generate` produced for Jekyll
 - `feed.xml`, `sitemap.xml`, `robots.txt`, `llms.txt` and `generate-csv.csv`
+
+The Hugo site deliberately retires `/feedback/`. The survey relied on a
+browser-visible write credential to send responses to a public repository.
+The URL returns the standard 404 page with no redirect or replacement form.
+Keep the survey and its deployment configuration out of merges from `main`.
 
 Nothing in `archives/` is modified. Everything is mounted read-only from the
 submodule via `module.mounts` in `hugo.toml`. How to build and check it is in
@@ -62,8 +67,9 @@ conflicts in favour of v2.
 
 1. Pause template changes on `main`. Merge `main` into `v2` one last time
    and require passing CI. Compare the live sitemap and redirects again
-   against the built paths, stubs and 404 map. Check the archive pin,
-   GitHub Pages environment and feedback configuration before switching.
+   against the built paths, stubs and 404 map. Confirm that the retired
+   `/feedback/` path is absent from the build. Check the archive pin and
+   GitHub Pages environment before switching.
 2. Tag the last Jekyll commit on `main` as `v1.0.0`.
 3. Open a pull request from `v2` to `main` and merge it with a merge commit
    (not squash), so both histories are kept. `pages.yml` on `main` then
@@ -204,13 +210,8 @@ section titles in `_index.md`), `data/`, `assets/` (icons, logo,
   internals. Open and featured projects are listed by path here.
 - **Home and site pages.** `layouts/home.html` ports `_pages/index.md` and
   the announcement bar. `code-of-conduct.md` and `get-involved.md` had no
-  Liquid and moved to `content/` as they were. `feedback.md` is HTML in a
-  `.md` file whose indented form markup would become code blocks under
-  CommonMark, so it is `content/feedback.html` (this needs
-  `security.allowContent` to allow `text/html`). Its one Liquid value, the
-  feedback token, is the `feedback-token` shortcode, set from
-  `HUGO_PARAMS_FEEDBACKTOKEN`. `about-us.md` embedded two Liquid loops in its
-  prose; `content/about-us.md` has the `featured-speakers` and
+  Liquid and moved to `content/` as they were. `about-us.md` embedded two
+  Liquid loops in its prose. `content/about-us.md` has the `featured-speakers` and
   `featured-supporters` shortcodes in their place.
 - **Feed, sitemap and other files.** These are output formats of the home
   page in `hugo.toml`. `feed.xml` (`home.feed.xml`) ports the hand-rolled
