@@ -51,7 +51,7 @@
           {{- with $event.Params.image }}
             <div class="meetup-thumbnail">
               <a href="{{ $event.RelPermalink }}">
-                {{ partial "picture.html" (dict "src" . "alt" $event.Params.topic) }}
+                {{ partial "picture.html" (dict "event" $event) }}
               </a>
             </div>
           {{- end }}
@@ -110,7 +110,7 @@
   <header>
     <h2>Explore Topics</h2>
   </header>
-  <div class="feautured-topic-links">
+  <div class="featured-topic-links">
     {{- range hugo.Data.featured_topics.topics }}
       <a role="button" class="outline" href="/tags/topic/{{ .slug }}/">
         {{ .title }}

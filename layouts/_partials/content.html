@@ -8,7 +8,7 @@
 {{- if findRE `\{%|\{:` .RawContent 1 }}
   {{- $raw := .RawContent }}
   {{- range findRESubmatch `\{%\s*include embed_youtube\.html youtubeID="([^"]+)"\s*%\}` $raw }}
-    {{- $raw = replace $raw (index . 0) (partial "embed-youtube.html" (dict "id" (index . 1)) | string) }}
+    {{- $raw = replace $raw (index . 0) (partial "embed-youtube.html" (dict "id" (index . 1) "pageTitle" $.Title) | string) }}
   {{- end }}
   {{- $raw = replaceRE `\[([^\]]+)\]\(([^)\s]+)\)\{:target="_blank"\}` `<a href="$2" target="_blank">$1</a>` $raw }}
   {{- with findRE `\{%[^%]*%\}|\{:[^}]*\}` $raw }}

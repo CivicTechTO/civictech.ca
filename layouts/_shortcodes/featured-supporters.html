@@ -1,7 +1,7 @@
 {{- range $org := partial "featured.html" "organizations" }}
 <div>
 <hgroup>
-<h4>{{ partial "title.html" $org }}</h4>
+<h3>{{ partial "title.html" $org }}</h3>
 {{- with $org.Params.social }}{{ with .website }}
 <p>
 {{- with $org.Params.image }}

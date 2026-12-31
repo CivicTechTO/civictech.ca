@@ -11,7 +11,7 @@ serve:
 build:
 	hugo --gc
 
-# Check the built site: JSON-LD, feed, redirects, internal links, entities
+# Check the built site: JSON-LD, feed, redirects, internal links, entities, navigation and images
 check: build
 	python3 scripts/check_output.py
 

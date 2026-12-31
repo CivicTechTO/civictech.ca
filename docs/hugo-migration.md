@@ -26,7 +26,7 @@ branch, where Hugo lived in `hugo-poc/` beside Jekyll.
 
 `main` stays the live Jekyll site, and `v2` is the Hugo site. CI builds both:
 pull requests to `main` run the Jekyll build, and pull requests to `v2` the
-Hugo build. Nothing deploys from `v2` (`pages.yml` runs on pushes to `main`).
+Hugo build. The Pages build is restricted to `main`, including manual runs.
 
 Merge `main` into `v2` regularly, at least after each change to `main` other
 than an archives bump:
@@ -60,8 +60,10 @@ conflicts in favour of v2.
 
 ## Switching to Hugo
 
-1. Pause template changes on `main`. Merge `main` into `v2` one last time;
-   CI must pass.
+1. Pause template changes on `main`. Merge `main` into `v2` one last time
+   and require passing CI. Compare the live sitemap and redirects again
+   against the built paths, stubs and 404 map. Check the archive pin,
+   GitHub Pages environment and feedback configuration before switching.
 2. Tag the last Jekyll commit on `main` as `v1.0.0`.
 3. Open a pull request from `v2` to `main` and merge it with a merge commit
    (not squash), so both histories are kept. `pages.yml` on `main` then
@@ -224,25 +226,43 @@ section titles in `_index.md`), `data/`, `assets/` (icons, logo,
   differences noted elsewhere. Jekyll also publishes `redirects.json` (a
   jekyll-redirect-from by-product) and, because `_config.yml` doesn't exclude
   them, the repo's `CLAUDE.md` and `GEMINI.md`. Hugo publishes none of these.
-- **Images.** `_partials/picture.html` mirrors the jekyll_picture_tag
-  `events` preset: a 690px WebP in `srcset` plus an 800px JPEG/PNG fallback.
-  Derivatives are cached in `resources/_gen`. That is the counterpart of
-  caching `_site/assets/thumbs` in CI.
+- **Images.** `_partials/picture.html` gives lazy linked thumbnails 345px and
+  690px WebP candidates with `sizes="auto, 345px"` and the topic or title as
+  alt text. The decorative event detail image uses a single 690px candidate,
+  `sizes="100vw"` and empty alt text. Both retain the 800px JPEG/PNG fallback.
+  The PR and Pages workflows share the `resources/_gen` cache key.
+- **Navigation.** Both menus use `_partials/navigation-links.html`. The header
+  depends on the page and must not be cached site-wide. Exact matches get
+  `aria-current="page"` and collection parents get `aria-current="true"`.
+  The mobile menu uses the browser's modal dialog and focus handling.
 
 ## Legacy URLs
 
 Hugo can't write a file at a path containing a space, so it can't put
 redirect stubs at the old Jekyll URLs. Instead, `_partials/legacy-urls.html`
-derives an old→new map from the file names (889 entries; Jekyll used the
-name minus trailing dots). It's published two ways:
+derives an old→new map from the file names. Jekyll used the name minus
+trailing dots. At archive pin `5248d3b`, the map has 895 entries. It is
+published two ways:
 
 - **`404.html`** carries the map and forwards with `location.replace`. That
   works on GitHub Pages, but only for browsers: crawlers see a 404. The page
-  is 75 KB, 25 KB gzipped. The current Jekyll site has no `404.html` at all.
+  is 76 KB, 25 KB gzipped. The current Jekyll site has no `404.html` at all.
 - **`_redirects`** is Netlify / Cloudflare Pages format: the CSV rows plus
-  the legacy map as real 301s, 1,906 rules in all. GitHub Pages ignores it.
+  the legacy map as real 301s, 1,935 rules at that pin. GitHub Pages ignores it.
   Cloudflare Pages caps static redirects at 2,000, so it is close to that
   limit.
+
+### URL check against production (2026-12-31)
+
+At archive pin `5248d3b`, all 1,040 entries from the live `redirects.json`
+have redirect stubs. After mapping the destinations to their Hugo paths,
+only the four duplicate meetup corrections described above differ.
+Of 1,713 live sitemap paths, 1,711 resolve directly or through forwarding.
+Two known exceptions need consideration at cutover:
+
+- `/projects/Weather%20Report%20Card/` is excluded by the invalid-date
+  workaround below. Its project content has no Hugo destination yet.
+- `/tags/topic/example/` is the empty example page discussed above.
 
 ## Differences from the Jekyll output
 
@@ -289,9 +309,6 @@ Apart from the deliberate fixes described above, this is what remains.
   date (a quirk of `Document#date`), which also sorts them first.
 - **Empty `title:`.** Hugo falls back to the file name ("Ghazaleh Mohseni",
   "ASL19"). Jekyll titleizes the slug ("Ghazaleh mohseni", "Asl19").
-- **Image `alt` and `sizes`.** Jekyll's meetup layout passes `event.topic`,
-  which is undefined, so `alt` is empty. Its `sizes` attribute is malformed.
-  Hugo emits the topic and a valid `sizes`.
 - **JSON-LD** is built as a map and serialized with `jsonify`. Jekyll's
   hand-assembled meetup JSON-LD is missing a closing brace and fails to parse
   on every meetup page.

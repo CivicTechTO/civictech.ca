@@ -1,0 +1,10 @@
+{{- /* Compare slash-terminated paths so a collection matches only its own descendants. */ -}}
+{{- range hugo.Data.navigation.main }}
+  {{- $path := printf "%s/" (strings.TrimSuffix "/" .url) | relURL }}
+  <li>
+    <a href="{{ .url | relURL }}"
+      {{- if eq $.RelPermalink $path }} aria-current="page"
+      {{- else if and .collection (hasPrefix $.RelPermalink $path) }} aria-current="true"
+      {{- end }}>{{ .label }}</a>
+  </li>
+{{- end }}

@@ -85,30 +85,58 @@ jobs:
       - name: Run Pa11y on representative pages
         id: pa11y
         run: |
-          FAILED=0
+          port_file=$(mktemp)
+          python3 - "$port_file" <<'PY' &
+          from functools import partial
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from pathlib import Path
+          import sys
 
-          # Served over HTTP so root-relative CSS and scripts load.
-          python3 -m http.server 8080 -d public >/dev/null 2>&1 &
-          curl -s --retry 10 --retry-connrefused -o /dev/null http://localhost:8080/
+          handler = partial(SimpleHTTPRequestHandler, directory='public')
+          with ThreadingHTTPServer(('127.0.0.1', 0), handler) as server:
+              Path(sys.argv[1]).write_text(f'{server.server_port}\n')
+              server.serve_forever()
+          PY
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; rm -f "$port_file"' EXIT
+          for _ in {1..50}; do
+            if [ -s "$port_file" ]; then break; fi
+            kill -0 "$server_pid"
+            sleep 0.1
+          done
+          if ! read -r site_port < "$port_file"; then
+            echo "::error::The HTTP server did not report its port"
+            exit 1
+          fi
+          site_url="http://127.0.0.1:$site_port"
+          curl --fail --silent --show-error --max-time 5 --output /dev/null "$site_url/"
+
+          FAILED=0
 
           run_pa11y() {
             local label="$1"
             local subdir="$2"
-            local file
-            if [ -z "$subdir" ]; then
-              file=$(find public -maxdepth 1 -name "index.html" 2>/dev/null | head -1)
-            else
-              file=$(find "public/$subdir" -name "index.html" 2>/dev/null | sort 2>/dev/null | head -1)
+            local file=public/index.html
+            if [ -n "$subdir" ]; then
+              file=$(find "public/$subdir" -type f -name "index.html" | sort | head -1)
             fi
-            if [ -z "$file" ]; then
-              echo "SKIP [$label]: no file found at public/$subdir"
-              echo "{\"pageUrl\":\"$file\",\"documentTitle\":\"$label\",\"issues\":[]}" > "/tmp/pa11y_${label}.json"
+            if [ ! -f "$file" ]; then
+              echo "::error::[$label] No index.html found at public/$subdir"
+              FAILED=1
               return
             fi
-            local url="http://localhost:8080/${file#public/}"
+
+            local route="${file#public/}"
+            route=$(python3 -c 'import sys; from urllib.parse import quote; print(quote(sys.argv[1]))' "${route%index.html}")
+            local url="$site_url/$route"
+            printf '%s\n' "$url" > "/tmp/pa11y_${label}.url"
             echo ""
             echo "=== $label: $url ==="
-            pa11y --reporter json --standard WCAG2AA "$url" > "/tmp/pa11y_${label}.json" 2>/dev/null || FAILED=1
+            if curl --fail --silent --show-error --head --max-time 5 --output /dev/null "$url"; then
+              pa11y --reporter json --standard WCAG2AA "$url" > "/tmp/pa11y_${label}.json" || FAILED=1
+            else
+              FAILED=1
+            fi
           }
 
           run_pa11y "Homepage"     ""
@@ -128,7 +156,6 @@ jobs:
         run: |
           node - <<'EOF'
           const fs = require('fs');
-          const path = require('path');
 
           const labels = [
             'Homepage', 'Event', 'Project', 'Person', 'Organization',
@@ -137,34 +164,40 @@ jobs:
 
           let totalErrors = 0;
           let totalWarnings = 0;
+          let failedAudits = 0;
           let sections = [];
 
           for (const label of labels) {
+            const urlPath = `/tmp/pa11y_${label}.url`;
+            if (!fs.existsSync(urlPath)) {
+              failedAudits++;
+              sections.push(`### ${label}\n\n> No HTML page was found.\n`);
+              continue;
+            }
+            const pageUrl = fs.readFileSync(urlPath, 'utf8').trim();
+            const rows = [`### ${label}`, '', `\`${pageUrl}\``, ''];
             const jsonPath = `/tmp/pa11y_${label}.json`;
-            if (!fs.existsSync(jsonPath)) continue;
 
-            let data;
+            let issues;
             try {
-              data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+              issues = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+              if (!Array.isArray(issues)) throw new Error('Expected a list of Pa11y findings');
             } catch (e) {
-              sections.push(`### ${label}\n\n> Could not parse Pa11y output.\n`);
+              failedAudits++;
+              rows.push('> Pa11y did not produce a valid report. See the audit step logs.', '');
+              sections.push(rows.join('\n'));
               continue;
             }
 
-            const issues = Array.isArray(data) ? data : (data.issues || []);
             const errors = issues.filter(i => i.type === 'error');
             const warnings = issues.filter(i => i.type === 'warning');
             const notices = issues.filter(i => i.type === 'notice');
             totalErrors += errors.length;
             totalWarnings += warnings.length;
 
-            const pageUrl = (!Array.isArray(data) && data.pageUrl) ? data.pageUrl : label;
-            const title = (!Array.isArray(data) && data.documentTitle) ? ` — ${data.documentTitle}` : '';
-
             if (issues.length === 0) {
-              sections.push(`### ${label}\n\n✅ No issues found.\n`);
+              rows.push('✅ No issues found.', '');
             } else {
-              let rows = [`### ${label}${title}`, '', `\`${pageUrl}\``, ''];
               if (errors.length > 0) {
                 rows.push(`**${errors.length} error(s)**`, '');
                 for (const issue of errors) {
@@ -192,13 +225,15 @@ jobs:
                 }
                 rows.push('</details>', '');
               }
-              sections.push(rows.join('\n'));
             }
+            sections.push(rows.join('\n'));
           }
 
-          const statusEmoji = totalErrors > 0 ? '❌' : '✅';
-          const statusLine = totalErrors > 0
-            ? `${totalErrors} error(s), ${totalWarnings} warning(s) found`
+          const failed = totalErrors > 0 || failedAudits > 0;
+          const statusEmoji = failed ? '❌' : '✅';
+          const statusLine = failed
+            ? `${totalErrors} error(s), ${totalWarnings} warning(s) found` +
+              (failedAudits ? ` · ${failedAudits} audit(s) did not complete` : '')
             : `All pages passed — ${totalWarnings} warning(s)`;
 
           const header = [
@@ -215,6 +250,7 @@ jobs:
 
           fs.writeFileSync('/tmp/pa11y_report.md', report);
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `failed=${failed ? 1 : 0}\n`);
           console.log('Report written.');
           EOF
 
@@ -227,7 +263,7 @@ jobs:
 
       - name: Post or update PR comment
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.fork == false
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         env:
           REPORT_BODY_FILE: /tmp/pa11y_report.md
         with:
@@ -262,8 +298,8 @@ jobs:
               console.log('Created new comment');
             }
 
-      - name: Fail if accessibility errors were found
-        if: steps.pa11y.outputs.failed == '1'
+      - name: Fail if the accessibility audit did not pass
+        if: steps.pa11y.outputs.failed == '1' || steps.report.outputs.failed == '1'
         run: |
-          echo "Pa11y found accessibility errors. See report above."
+          echo "Pa11y found accessibility errors or could not complete an audit. See the report and audit logs above."
           exit 1

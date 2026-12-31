@@ -5,7 +5,7 @@
 
   <div class="card-list">
   <aside>
-  <nav>
+  <nav aria-label="People">
   <ul>
     {{- range partial "sort-by-path.html" .Pages }}
     <li><a href="{{ .RelPermalink }}">{{ partial "title.html" . }}</a></li>
