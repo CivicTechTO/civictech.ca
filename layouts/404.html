@@ -1,6 +1,7 @@
 {{ define "main" }}
-  {{- /* GitHub Pages can't serve the old space-containing URLs from Hugo's
-    output, so they land here and are forwarded client-side. */ -}}
+  {{- /* Old Jekyll URLs get static pages from
+    scripts/write_legacy_redirects.py after the build. This map is the
+    fallback where those are missing, such as under `hugo server`. */ -}}
   {{- $map := dict }}
   {{- range partialCached "legacy-urls.html" . }}{{ $map = merge $map (dict .from .to) }}{{ end }}
   <article>

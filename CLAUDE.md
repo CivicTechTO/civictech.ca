@@ -10,7 +10,7 @@ This is the [civictech.ca](https://civictech.ca) website — a Hugo static site 
 
 ```bash
 make serve      # hugo server, http://localhost:1313
-make build      # hugo --gc, writes public/
+make build      # hugo --gc and the legacy redirect pages, writes public/
 make check      # build, then scripts/check_output.py
 make validate   # meetup image references resolve
 make update     # bump the archives submodule
@@ -48,7 +48,7 @@ Hugo taxonomies (`tags`, `categories`) built from front matter. Terms are namesp
 
 ### Redirects
 
-Old URLs are listed in `assets/redirects.csv` (`from,to`; `to` is a site path or an archive record like `_meetups/99.md`). The build writes a redirect page per row, and `404.html` forwards the old mixed-case/space URLs in JavaScript (GitHub Pages can't serve those paths). The build stops if an archive `redirect_from` is missing from the CSV.
+Old URLs are listed in `assets/redirects.csv` (`from,to`; `to` is a site path or an archive record like `_meetups/99.md`). The build writes a redirect page per row, and `scripts/write_legacy_redirects.py` runs after Hugo to add one at each old mixed-case/space URL, which Hugo can't create itself. `404.html` also forwards those in JavaScript, for `hugo server`. The build stops if an archive `redirect_from` is missing from the CSV.
 
 ### Workarounds
 
@@ -56,8 +56,8 @@ Code that works around archive data Hugo can't read as Jekyll did is labelled `A
 
 ## CI/CD
 
-- **`ci.yml`**: on pull requests to `main` and `v2`. Runs `make validate`, builds with Hugo, runs `scripts/check_output.py`, then Pa11y (WCAG 2 AA) and posts a report comment.
-- **`pages.yml`**: on push to `main` (and weekly). Builds with Hugo and deploys `public/` to GitHub Pages.
+- **`ci.yml`**: on pull requests to `main` and `v2`. Runs `make validate`, builds with Hugo, writes the legacy redirect pages, runs `scripts/check_output.py`, then Pa11y (WCAG 2 AA) and posts a report comment.
+- **`pages.yml`**: on push to `main` (and weekly). Builds with Hugo, writes the legacy redirect pages and deploys `public/` to GitHub Pages.
 - **`update-submodule.yml`**: daily, opens a PR bumping the `archives` submodule.
 
 Processed images are cached in `resources/_gen` (keyed on `archives/images/**`).

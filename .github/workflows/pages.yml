@@ -58,6 +58,11 @@ jobs:
       - name: Build Hugo site
         run: hugo --gc
 
+      # Static pages at the old Jekyll URLs Hugo can't create, such as
+      # /people/Lilly Tong/. Must stay in both ci.yml and pages.yml.
+      - name: Write legacy redirect pages
+        run: python3 scripts/write_legacy_redirects.py
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
