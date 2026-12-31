@@ -110,7 +110,6 @@ nav[aria-label="breadcrumb"] {
   display: flex;
   flex-direction: column;
   gap: var(--pico-spacing);
-  justify-content: top;
   padding: 1rem;
   border: 1px solid var(--pico-muted-border-color);
   border-radius: var(--pico-border-radius);
@@ -513,7 +512,7 @@ aside .ogimage {
   max-width: 450px;
 }
 
-.feautured-topic-links {
+.featured-topic-links {
   /* Home page featured topic links */
   display: flex;
   flex-wrap: wrap;

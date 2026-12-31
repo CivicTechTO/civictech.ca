@@ -206,7 +206,7 @@ permalink: "/"
   <header>
     <h2>Explore Topics</h2>
   </header>
-  <div class="feautured-topic-links">
+  <div class="featured-topic-links">
     {% for topic in site.data.featured_topics.topics %}
       <a role="button" class="outline" href="{{ '/tags/topic/' | append: topic.slug | append: '/' | relative_url }}">
         {{ topic.title }}
