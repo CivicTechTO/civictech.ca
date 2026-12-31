@@ -115,6 +115,13 @@ nav[aria-label="breadcrumb"] {
   margin-bottom: var(--pico-spacing);
 }
 
+.meetup-archive {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.5rem 1rem;
+  margin-bottom: var(--pico-spacing);
+}
+
 /* Card Base Style */
 .card,
 .card-row {

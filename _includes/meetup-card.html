@@ -1,0 +1,25 @@
+{% assign event = include.event %}
+<article class="card{% unless include.upcoming %} card-row{% endunless %}">
+  <div class="row-content{% if include.upcoming %} row-content-column{% endif %}">
+    {% if event.image %}
+      <div class="meetup-thumbnail">
+        <a href="{{ event.url | relative_url }}" tabindex="-1" aria-hidden="true">
+          {% picture events /events/{{ event.image }} alt="" %}
+        </a>
+      </div>
+    {% endif %}
+    <div>
+      <small>{{ event.date | date: "%B %d, %Y" }} – Meetup #{{ event.number }}</small>
+      <h3><a href="{{ event.url | relative_url }}">{{ event.topic | default: event.title | escape }}</a></h3>
+      {% include topic-tags.html tags=event.tags %}
+      {% if event.speakers %}
+        <small>with {{ event.speakers | join: ", " | remove: '[[' | remove: ']]' | escape }}</small>
+      {% endif %}
+    </div>
+  </div>
+  {% if include.upcoming and event.eventUrl %}
+    <div class="card-footer">
+      <a role="button" class="outline" href="{{ event.eventUrl }}" target="_blank" rel="noopener">Registration<span aria-hidden="true">&nbsp;↗</span></a>
+    </div>
+  {% endif %}
+</article>

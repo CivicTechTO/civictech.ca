@@ -1,0 +1,32 @@
+---
+layout: page
+---
+
+{{ content }}
+
+<section>
+  <header>
+    <h2>Past Meetups</h2>
+    {% if page.archive_years.size > 0 %}
+      <nav class="meetup-archive" aria-label="Meetup archive">
+        {% if page.archive_year %}
+          <a href="{{ '/events/' | relative_url }}">Recent meetups</a>
+        {% else %}
+          <strong>Earlier years</strong>
+        {% endif %}
+        {% for year in page.archive_years %}
+          {% if year == page.archive_year %}
+            <strong aria-current="page">{{ year }}</strong>
+          {% else %}
+            <a href="{{ site.baseurl }}/events/archive/{{ year }}/">{{ year }}</a>
+          {% endif %}
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </header>
+  <div id="pastMeetupsList" class="card-list">
+    {% for event in page.past_meetups %}
+      {% include meetup-card.html event=event %}
+    {% endfor %}
+  </div>
+</section>
