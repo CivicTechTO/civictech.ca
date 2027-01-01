@@ -56,7 +56,9 @@ jobs:
         run: bundle exec jekyll build
 
       - name: Check built links, images and meetup pages
-        run: bundle exec ruby _scripts/test_site.rb
+        run: |
+          bundle exec ruby _scripts/test_srcset.rb
+          bundle exec ruby _scripts/test_site.rb
 
       - name: Upload built site artifact
         uses: actions/upload-artifact@v7

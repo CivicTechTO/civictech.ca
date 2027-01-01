@@ -3,6 +3,7 @@ require "jekyll"
 require "nokogiri"
 require "set"
 require "uri"
+require_relative "srcset"
 
 site = Jekyll::Site.new(Jekyll.configuration("quiet" => true))
 site.read
@@ -22,7 +23,7 @@ Dir.glob("#{site.dest}/**/*.html").each do |file|
   refs = anchors.to_a
   page.css("img, source[srcset]").each do |image|
     refs << image["src"] if image["src"]
-    image["srcset"].to_s.split(",").each { |entry| refs << entry.split.first }
+    refs.concat(srcset_urls(image["srcset"])) if image["srcset"]
   end
 
   # Jekyll emits root-relative links. Check each destination once, keeping
