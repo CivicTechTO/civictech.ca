@@ -41,10 +41,17 @@ targets.each do |path, source|
   errors << "#{source}: broken destination #{path}"
 end
 
+# Older meetups must be reachable through a year linked from the main listing.
 listing = links.fetch(File.join(site.dest, "events/index.html"), Set.new)
-# The listing limits upcoming events to three, but includes every past meetup.
+past_links = listing.dup
+listing.grep(%r{\A/events/archive/\d{4}/\z}).each do |year|
+  past_links.merge(links.fetch(File.join(site.dest, year, "index.html"), Set.new))
+end
 past, upcoming = meetups.partition { |event| event.date.to_date < site.time.to_date }
-(past + upcoming.sort_by(&:date).first(3)).each do |event|
+past.each do |event|
+  errors << "Meetup missing from listings: #{event.url}" unless past_links.include?(event.url)
+end
+upcoming.sort_by(&:date).first(3).each do |event|
   errors << "events/index.html: missing meetup #{event.url}" unless listing.include?(event.url)
 end
 

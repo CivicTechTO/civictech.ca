@@ -36,6 +36,9 @@ jobs:
       - name: Test image validation against fixtures
         run: _scripts/test_validate_images.sh
 
+      - name: Test meetup archive navigation and keyboard stops
+        run: bundle exec ruby _scripts/test_meetup_archives.rb
+
       - name: Validate meetup image references
         run: make validate
 
