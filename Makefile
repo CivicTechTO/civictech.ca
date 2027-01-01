@@ -42,7 +42,7 @@ generate: generate-data generate-pages
 
 # Validate that meetup image references resolve to source files
 validate:
-	$(SCRIPTS_DIR)/validate_images.sh
+	$(SCRIPTS_DIR)/validate_images.rb
 
 # Update Git submodules
 update:
