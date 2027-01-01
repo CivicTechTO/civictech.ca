@@ -110,6 +110,12 @@ GitHub Pages restricts Jekyll plugins for security. See [supported versions](htt
 **Validating Meetup Images**
 Run `make validate` to check that every meetup's `image:` front matter points at a real file in `archives/images/events/`. CI runs this on pull requests to `main` (including the daily submodule-update PR) and fails if a referenced image is missing, so broken references are caught before they reach the site.
 
+**Regression checks**
+
+- Run `_scripts/test_validate_images.sh` to exercise the validator against temporary meetups, including missing images, external URLs and CRLF front matter.
+- After `make generate` and `bundle exec jekyll build`, run `bundle exec ruby _scripts/test_site.rb`. It checks root-relative links and image paths, published meetup pages, past and upcoming meetup listings, and links to published speakers and venues.
+- With the site running locally and Puppeteer 24 installed, run `node _scripts/test_feedback.cjs http://localhost:4000`. This exercises keyboard navigation through conditional questions without submitting the form. For a global install, prefix the command with `NODE_PATH="$(npm root -g)"`.
+
 **Image Derivative Caching**
 CI (both the deploy and pull-request builds) caches generated image thumbnails (`_site/assets/thumbs`) keyed on the contents of `archives/images/` and the presets in `_data/picture.yml`, so unchanged images are not regenerated. Locally, `_site` persists between builds, so repeat builds are already incremental — running `make clean` wipes `_site` and forces a full regeneration on the next build.
 

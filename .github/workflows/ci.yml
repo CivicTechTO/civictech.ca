@@ -33,6 +33,9 @@ jobs:
       - name: Generate tag and category data
         run: make generate
 
+      - name: Test image validation against fixtures
+        run: _scripts/test_validate_images.sh
+
       - name: Validate meetup image references
         run: make validate
 
@@ -48,6 +51,9 @@ jobs:
 
       - name: Build Jekyll site
         run: bundle exec jekyll build
+
+      - name: Check built links, images and meetup pages
+        run: bundle exec ruby _scripts/test_site.rb
 
       - name: Upload built site artifact
         uses: actions/upload-artifact@v7
@@ -65,14 +71,20 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      - name: Checkout browser tests
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: _scripts
+          persist-credentials: false
+
       - name: Download built site artifact
         uses: actions/download-artifact@v8
         with:
           name: site
           path: _site/
 
-      - name: Install Pa11y
-        run: npm install -g pa11y@9
+      - name: Install Pa11y and Puppeteer
+        run: npm install -g pa11y@9 puppeteer@24
 
       - name: Allow unprivileged user namespaces (Ubuntu 24.04 AppArmor workaround)
         run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
@@ -135,6 +147,7 @@ jobs:
           }
 
           run_pa11y "Homepage"     ""
+          run_pa11y "Feedback"     "feedback"
           run_pa11y "Event"        "events"
           run_pa11y "Project"      "projects"
           run_pa11y "Person"       "people"
@@ -146,14 +159,21 @@ jobs:
 
           echo "failed=$FAILED" >> "$GITHUB_OUTPUT"
 
+          # Reuse the live server, but preserve the Pa11y report on keyboard failures.
+          if ! NODE_PATH="$(npm root -g)" node _scripts/test_feedback.cjs "$site_url"; then
+            echo "keyboard_failed=1" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build accessibility report
         id: report
+        env:
+          KEYBOARD_FAILED: ${{ steps.pa11y.outputs.keyboard_failed }}
         run: |
           node - <<'EOF'
           const fs = require('fs');
 
           const labels = [
-            'Homepage', 'Event', 'Project', 'Person', 'Organization',
+            'Homepage', 'Feedback', 'Event', 'Project', 'Person', 'Organization',
             'Venue', 'Resource', 'Tag', 'Category'
           ];
 
@@ -224,11 +244,13 @@ jobs:
             sections.push(rows.join('\n'));
           }
 
-          const failed = totalErrors > 0 || failedAudits > 0;
+          const keyboardFailed = process.env.KEYBOARD_FAILED === '1';
+          const failed = totalErrors > 0 || failedAudits > 0 || keyboardFailed;
           const statusEmoji = failed ? '❌' : '✅';
           const statusLine = failed
             ? `${totalErrors} error(s), ${totalWarnings} warning(s) found` +
-              (failedAudits ? ` · ${failedAudits} audit(s) did not complete` : '')
+              (failedAudits ? ` · ${failedAudits} audit(s) did not complete` : '') +
+              (keyboardFailed ? ' · Feedback keyboard navigation failed (see logs)' : '')
             : `All pages passed — ${totalWarnings} warning(s)`;
 
           const header = [
@@ -296,5 +318,5 @@ jobs:
       - name: Fail if the accessibility audit did not pass
         if: steps.pa11y.outputs.failed == '1' || steps.report.outputs.failed == '1'
         run: |
-          echo "Pa11y found accessibility errors or could not complete an audit. See the report and audit logs above."
+          echo "An accessibility check failed or could not complete. See the report and audit logs above."
           exit 1
