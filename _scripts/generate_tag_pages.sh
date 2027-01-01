@@ -35,7 +35,7 @@ permalink: /tags/$ns/
 EOF
 
   yq e ".\"$ns\"[]" _data/tags.yml | sed 's/^- //' | while IFS= read -r tag; do
-    slug=$(echo "$tag" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]+/-/g; s/^-//; s/-$//')
+    slug=$(echo "$tag" | tr '[:upper:]' '[:lower:]' | tr ' _/' '-')
     mkdir -p "$TAG_DIR/$ns/$slug"
     cat > "$TAG_DIR/$ns/$slug/index.md" <<EOF
 ---

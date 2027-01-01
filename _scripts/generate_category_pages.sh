@@ -34,7 +34,7 @@ EOF
 
   # Individual category pages
   yq e ".\"$ns\"[]" "$YAML_FILE" | sed 's/^- //' | while IFS= read -r cat; do
-    slug=$(echo "$cat" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]+/-/g; s/^-//; s/-$//')
+    slug=$(echo "$cat" | tr '[:upper:]' '[:lower:]' | tr ' _/' '-')
     mkdir -p "$CATEGORY_DIR/$ns/$slug"
     cat > "$CATEGORY_DIR/$ns/$slug/index.md" <<EOF
 ---
